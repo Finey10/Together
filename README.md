@@ -12,8 +12,8 @@ TOGETHER is an AI-powered collaborative study platform built for examination pre
 ## Core Systems
 
 1. **TOGETHER — Collaborative Workspace**
-   - Private study squads with invite codes (`TG-XXXXXX`), member rosters, and live online presence.
-   - Syllabus & topic tree extraction (from pasted text or text-based PDFs) with human review and edit before saving.
+   - Private study squads with invite codes (`TG-XXXXXX`), member rosters, and live online member presence.
+   - Syllabus & topic tree extraction (from pasted text or text-based PDFs) with human review and editing before saving.
    - Private PDF material sharing with page-wise text extraction and topic tagging.
 
 2. **FAULTLINE — Deterministic Collective-Understanding Engine**
@@ -40,10 +40,12 @@ TOGETHER is an AI-powered collaborative study platform built for examination pre
 
 ## Security & Privacy Architecture
 
-- **Strict Answer-Key Isolation:** `question_keys/{questionId}` has `allow read, write: if false;` in `firestore.rules`. Only server-side API routes via `firebase-admin` read answer keys, and only after verifying squad membership and reveal state.
-- **Private Submissions:** `submissions/{roundId}_{stage}_{uid}` allows reads only for `resource.data.user_id == request.auth.uid`. Group results are exposed exclusively via anonymous `round_aggregates`.
-- **Session Persistence:** Browser Firebase Auth exchanges ID tokens for `HttpOnly`, `SameSite=Lax` `__session` cookies via `/api/auth/session`, verified server-side on every protected page and API route.
-- **Private Storage & Untrusted Document Isolation:** PDFs are uploaded to private Firebase Storage (`study-materials/<squadId>/...`), accessed via short-lived signed URLs, and wrapped in `<UNTRUSTED_STUDY_SOURCE>` delimiters before reaching Gemini so uploaded text cannot act as prompt instructions.
+- **Server-Side Authentication (`scrypt` + Signed `HttpOnly` Cookies):**
+  - Passwords are salted and hashed with `crypto.scryptSync` and verified with `crypto.timingSafeEqual` (`src/lib/auth/password.ts`).
+  - Sessions use HMAC-SHA256 signed `HttpOnly`, `SameSite=Lax` `__session` cookies (`src/lib/auth/session.ts`) verified server-side on every protected page and API route—no client-side auth network calls required.
+- **Strict Answer-Key Isolation:** `question_keys/{questionId}` and `users/{uid}` are locked down (`allow read, write: if false;` in `firestore.rules`). Only server-side API routes via `firebase-admin` read answer keys, and only after verifying squad membership and reveal state.
+- **Private Submissions:** `submissions/{roundId}_{stage}_{uid}` uses deterministic composite IDs inside Firestore transactions to enforce one submission per member per stage. Group results are exposed exclusively via anonymous `round_aggregates`.
+- **Private Storage & Untrusted Document Isolation:** PDFs are uploaded server-side to private Firebase Storage (`study-materials/<squadId>/...`), accessed via short-lived signed URLs after membership verification, and wrapped in `<UNTRUSTED_STUDY_SOURCE>` delimiters before reaching Gemini so uploaded text cannot act as prompt instructions.
 - **Propose-Only AI Mutations:** Bloom never mutates shared squad knowledge directly; it creates pending `action_proposals` requiring explicit squad member approval.
 
 ---
@@ -52,7 +54,8 @@ TOGETHER is an AI-powered collaborative study platform built for examination pre
 
 - **Framework:** Next.js 16 (App Router), React 19, TypeScript (strict mode)
 - **Styling & Charts:** Tailwind CSS v4, Lucide Icons, Recharts
-- **Auth, Database, Storage & Realtime:** Firebase Authentication, Cloud Firestore (`onSnapshot` realtime), Firebase Storage, `firebase-admin`
+- **Authentication:** Native server-side `scrypt` + HMAC-SHA256 `__session` cookies
+- **Database & Storage:** Cloud Firestore & Firebase Storage via server-side `firebase-admin`
 - **AI & Validation:** Google Gemini (`@google/genai`), Zod (`zod`, `zod-to-json-schema`)
 - **PDF Processing:** `unpdf` (page-wise text extraction, rejects scanned/image-only PDFs)
 - **Testing:** Vitest (`vitest`)
@@ -69,15 +72,15 @@ src/
     schemas/            # Zod schemas for structured AI outputs
     workflows/          # knowledge, assessment, verification, learning-coach
   app/
-    api/                # Server route handlers (auth session, squads, rounds, bloom, etc.)
+    api/                # Server route handlers (auth, presence, squads, rounds, bloom, etc.)
     auth/               # Sign-in and Sign-up pages
     dashboard/          # Student dashboard (squads, invite join, exams, activity)
     squads/             # Squad creation & 8-tab collaborative workspace
   components/           # Modular client UI components & Recharts visualizations
   lib/
     api/                # Standardized HTTP error handling
-    auth/               # Server-side session & squad membership guards
-    firebase/           # Browser Firebase SDK & server-only Admin SDK
+    auth/               # Password hashing, signed session cookies & squad auth guards
+    firebase/           # Server-only Firebase Admin SDK (Firestore + Storage)
     validation/         # Shared Zod request schemas
   services/
     assessments/        # Round state machine persistence & anonymous reveal
@@ -101,7 +104,7 @@ storage.rules           # Firebase Storage access control rules
 
 ### 1. Prerequisites
 - Node.js `20+` (tested on `v22.19.0`) and `npm`
-- A Firebase project with **Authentication (Email/Password)**, **Cloud Firestore**, and **Firebase Storage** enabled
+- A Firebase project with **Cloud Firestore (`(default)` database)** and **Firebase Storage** enabled
 - A Google Gemini API key
 
 ### 2. Install Dependencies
@@ -113,19 +116,14 @@ npm install
 Copy `.env.example` to `.env.local` and fill in your credentials (never commit `.env.local` or service account `.json` files):
 
 ```env
-# Firebase Client Configuration (Browser-Safe)
-NEXT_PUBLIC_FIREBASE_API_KEY=
-NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=
-NEXT_PUBLIC_FIREBASE_PROJECT_ID=
-NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=
-NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=
-NEXT_PUBLIC_FIREBASE_APP_ID=
-
 # Firebase Admin SDK (Server-Side Only)
 FIREBASE_PROJECT_ID=
 FIREBASE_CLIENT_EMAIL=
 FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
 FIREBASE_STORAGE_BUCKET=
+
+# Optional Session Signing Secret (recommended for production)
+SESSION_SECRET=
 
 # Gemini AI Configuration (Server-Side Only)
 GEMINI_API_KEY=
@@ -135,11 +133,10 @@ GEMINI_VERIFIER_MODEL=gemini-2.5-flash
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 ```
 
-### 4. Deploy Firebase Security Rules & Indexes
-Publish `firestore.rules`, `storage.rules`, and `firestore.indexes.json` in the Firebase Console or via Firebase CLI:
-```bash
-firebase deploy --only firestore,storage
-```
+### 4. Provision Firestore & Storage in Firebase Console
+1. Open your project in the **Firebase Console** → **Firestore** → **Create database** (keep the database ID as **`(default)`**, choose **Standard edition** and **Production mode**).
+2. Open **Databases and storage → Storage → Get started** to provision the storage bucket.
+3. Publish `firestore.rules`, `storage.rules`, and `firestore.indexes.json` in the Firebase Console (or via `firebase deploy --only firestore,storage`).
 
 ### 5. Run Locally
 ```bash
@@ -164,11 +161,11 @@ npm run build       # Production Next.js build
 
 ## 5-Minute Hackathon Demo Walkthrough
 
-1. Sign up two or more student accounts in separate browser sessions (e.g., regular + incognito).
+1. Sign up two or more student accounts in separate browser sessions (e.g., regular + incognito) at `/auth/sign-up`.
 2. Student A creates an **Operating Systems** squad and shares the `TG-XXXXXX` invite code; teammates join from `/dashboard`.
 3. Add or extract a **Deadlocks** topic in **Topics**, and upload a text-based PDF in **Materials**.
 4. In **Assessments**, prepare a verified question pair with **Bloom** (or add a manual question + Twin Question fallback) and click **Start Round**.
-5. Each member opens `/squads/[squadId]/rounds/[roundId]` and submits an answer + confidence level privately while watching live submission counts update.
+5. Each member opens `/squads/[squadId]/rounds/[roundId]` and submits an answer + confidence level privately while watching live submission progress update.
 6. Click **Lock Round** → **Reveal & Classify** to view the anonymous distribution chart, FaultLine classification, and source citation.
 7. Open **Bloom** to inspect the retrieved source passage and approve the proposed **Resolution Note** in **Resolution Notes**.
 8. Return to the round, launch the **Twin Question**, re-submit, reveal, and view updated mastery & peer explainer suggestions in **FaultLine** and **Heatmap**.
@@ -178,6 +175,5 @@ npm run build       # Production Next.js build
 ## Deploying to Vercel
 
 1. Import the GitHub repository into Vercel.
-2. Add all variables from `.env.example` under **Project Settings → Environment Variables**.
-3. Ensure your Vercel deployment domain is added under **Firebase Console → Authentication → Settings → Authorized domains**.
-4. Deploy — `next.config.ts` marks `unpdf` and `firebase-admin` in `serverExternalPackages` for clean serverless bundling.
+2. Add all variables from `.env.example` under **Project Settings → Environment Variables** (including a strong `SESSION_SECRET`).
+3. Deploy — `next.config.ts` marks `unpdf` and `firebase-admin` in `serverExternalPackages` for clean serverless bundling.

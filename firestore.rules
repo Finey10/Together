@@ -11,7 +11,11 @@ service cloud.firestore {
         exists(/databases/$(database)/documents/squad_members/$(squadId + "_" + request.auth.uid));
     }
 
-    // User profiles: own read/write (squadmate names are projected safely via server APIs)
+    // User credentials & profiles: server-only via firebase-admin
+    match /users/{userId} {
+      allow read, write: if false;
+    }
+
     match /profiles/{userId} {
       allow read, write: if isSignedIn() && request.auth.uid == userId;
     }

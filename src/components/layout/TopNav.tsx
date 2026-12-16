@@ -3,11 +3,6 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LogOut, Users, Sparkles } from "lucide-react";
-import { signOut } from "firebase/auth";
-import {
-  getFirebaseAuth,
-  isFirebaseClientConfigured,
-} from "@/lib/firebase/client";
 import { useState } from "react";
 
 export function TopNav({
@@ -21,10 +16,7 @@ export function TopNav({
   const handleSignOut = async () => {
     setSigningOut(true);
     try {
-      if (isFirebaseClientConfigured()) {
-        await signOut(getFirebaseAuth());
-      }
-      await fetch("/api/auth/session", { method: "DELETE" });
+      await fetch("/api/auth/sign-out", { method: "POST" });
       router.push("/auth/sign-in");
       router.refresh();
     } finally {

@@ -4,11 +4,6 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { LogIn, Users } from "lucide-react";
-import { signInWithEmailAndPassword } from "firebase/auth";
-import {
-  getFirebaseAuth,
-  isFirebaseClientConfigured,
-} from "@/lib/firebase/client";
 import { TopNav } from "@/components/layout/TopNav";
 
 function SignInForm() {
@@ -24,33 +19,21 @@ function SignInForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-
-    if (!isFirebaseClientConfigured()) {
-      setError(
-        "Firebase client environment variables are missing. Configure NEXT_PUBLIC_FIREBASE_* in .env.local."
-      );
-      return;
-    }
-
     setLoading(true);
-    try {
-      const auth = getFirebaseAuth();
-      const cred = await signInWithEmailAndPassword(
-        auth,
-        email.trim(),
-        password
-      );
-      const idToken = await cred.user.getIdToken();
 
-      const sessionRes = await fetch("/api/auth/session", {
+    try {
+      const res = await fetch("/api/auth/sign-in", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idToken }),
+        body: JSON.stringify({
+          email: email.trim(),
+          password,
+        }),
       });
 
-      if (!sessionRes.ok) {
-        const data = await sessionRes.json();
-        setError(data.error ?? "Failed to establish server session.");
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "Sign in failed.");
         return;
       }
 

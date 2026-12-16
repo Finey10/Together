@@ -1,12 +1,10 @@
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { getAdminDb, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
 import {
-  getAdminAuth,
-  getAdminDb,
-  isFirebaseAdminConfigured,
-} from "@/lib/firebase/admin";
-
-const SESSION_COOKIE_NAME = "__session";
+  SESSION_COOKIE_NAME,
+  verifySessionToken,
+} from "@/lib/auth/session";
 
 export interface AuthenticatedUser {
   id: string;
@@ -46,45 +44,23 @@ export async function getOptionalServerUser(): Promise<AuthenticatedUser | null>
 
   try {
     const cookieStore = await cookies();
-    const sessionCookie = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-    const headerStore = await headers();
-    const authHeader = headerStore.get("authorization");
-    const bearerToken = authHeader?.startsWith("Bearer ")
-      ? authHeader.slice(7).trim()
-      : null;
+    const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+    if (!token) return null;
 
-    if (!sessionCookie && !bearerToken) {
-      return null;
-    }
-
-    const adminAuth = getAdminAuth();
-    const decoded = sessionCookie
-      ? await adminAuth.verifySessionCookie(sessionCookie, true)
-      : await adminAuth.verifyIdToken(bearerToken!, true);
+    const session = verifySessionToken(token);
+    if (!session) return null;
 
     const db = getAdminDb();
-    const profileRef = db.collection("profiles").doc(decoded.uid);
-    const profileSnap = await profileRef.get();
-
+    const profileSnap = await db.collection("profiles").doc(session.uid).get();
     const displayName =
       (profileSnap.data()?.display_name as string | undefined) ??
-      decoded.name ??
-      decoded.email?.split("@")[0] ??
+      session.displayName ??
+      session.email.split("@")[0] ??
       "Student";
 
-    if (!profileSnap.exists) {
-      await profileRef.set({
-        id: decoded.uid,
-        display_name: displayName,
-        avatar_url: decoded.picture ?? null,
-        peer_explainer_opt_in: true,
-        created_at: new Date().toISOString(),
-      });
-    }
-
     return {
-      id: decoded.uid,
-      email: decoded.email ?? null,
+      id: session.uid,
+      email: session.email,
       displayName,
     };
   } catch {

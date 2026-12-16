@@ -10,11 +10,6 @@ import {
   History,
   BookOpen,
 } from "lucide-react";
-import { collection, onSnapshot, query, where } from "firebase/firestore";
-import {
-  getFirebaseDb,
-  isFirebaseClientConfigured,
-} from "@/lib/firebase/client";
 import { useToast } from "@/components/ui/ToastProvider";
 import type { SourceReference } from "@/types/domain";
 
@@ -79,27 +74,11 @@ export function NotesClient({
   }, [squadId]);
 
   useEffect(() => {
-    if (!isFirebaseClientConfigured()) return;
-    try {
-      const db = getFirebaseDb();
-      const q = query(
-        collection(db, "resolution_notes"),
-        where("squad_id", "==", squadId)
-      );
-      const unsub = onSnapshot(
-        q,
-        () => {
-          void refreshNotes();
-        },
-        () => {
-          // Graceful fallback if Firestore client auth isn't active
-        }
-      );
-      return () => unsub();
-    } catch {
-      return undefined;
-    }
-  }, [squadId, refreshNotes]);
+    const interval = setInterval(() => {
+      void refreshNotes();
+    }, 6000);
+    return () => clearInterval(interval);
+  }, [refreshNotes]);
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();

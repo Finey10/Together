@@ -22,11 +22,6 @@ import {
   ResponsiveContainer,
   Cell,
 } from "recharts";
-import { doc, onSnapshot } from "firebase/firestore";
-import {
-  getFirebaseDb,
-  isFirebaseClientConfigured,
-} from "@/lib/firebase/client";
 import { useToast } from "@/components/ui/ToastProvider";
 import { ClassificationBadge } from "@/components/ui/StatusBadges";
 import type {
@@ -118,42 +113,16 @@ export function RoundClient({
   }, [squadId, roundId]);
 
   useEffect(() => {
-    let unsub: (() => void) | undefined;
+    if (data.round.state === "closed") return;
 
-    if (isFirebaseClientConfigured()) {
-      try {
-        const db = getFirebaseDb();
-        unsub = onSnapshot(
-          doc(db, "quiz_rounds", roundId),
-          () => {
-            void refreshRound();
-          },
-          () => {
-            // Polling fallback below keeps state synced if Firestore client auth isn't hydrated
-          }
-        );
-      } catch {
-        // Ignore
-      }
-    }
-
-    // Poll gently while open/locked so anonymous submission progress stays fresh across sessions
     const interval = setInterval(() => {
-      if (
-        data.round.state === "open" ||
-        data.round.state === "twin_open" ||
-        data.round.state === "locked" ||
-        data.round.state === "twin_locked"
-      ) {
-        void refreshRound();
-      }
-    }, 4500);
+      void refreshRound();
+    }, 3500);
 
     return () => {
       clearInterval(interval);
-      unsub?.();
     };
-  }, [roundId, data.round.state, refreshRound]);
+  }, [data.round.state, refreshRound]);
 
   const state = data.round.state;
   const activeStage: QuestionStage =

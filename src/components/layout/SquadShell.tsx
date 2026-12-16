@@ -16,21 +16,7 @@ import {
   Check,
   Users,
 } from "lucide-react";
-import {
-  collection,
-  deleteDoc,
-  doc,
-  onSnapshot,
-  query,
-  setDoc,
-  where,
-} from "firebase/firestore";
 import { TopNav } from "@/components/layout/TopNav";
-import {
-  getFirebaseAuth,
-  getFirebaseDb,
-  isFirebaseClientConfigured,
-} from "@/lib/firebase/client";
 import { useToast } from "@/components/ui/ToastProvider";
 
 interface SquadShellProps {
@@ -57,69 +43,32 @@ export function SquadShell({ squad, user, children }: SquadShellProps) {
   >([]);
 
   useEffect(() => {
-    if (!isFirebaseClientConfigured()) return;
+    let active = true;
 
-    const auth = getFirebaseAuth();
-    const db = getFirebaseDb();
-    const presenceId = `${squad.id}_${user.id}`;
-    const presenceRef = doc(db, "squad_presence", presenceId);
-
-    const writePresence = async () => {
-      if (!auth.currentUser) return;
+    const pingPresence = async () => {
       try {
-        await setDoc(
-          presenceRef,
-          {
-            squad_id: squad.id,
-            user_id: user.id,
-            display_name: user.displayName,
-            last_seen: Date.now(),
-          },
-          { merge: true }
-        );
+        const res = await fetch(`/api/squads/${squad.id}/presence`, {
+          method: "POST",
+        });
+        if (res.ok && active) {
+          const data = await res.json();
+          setOnlineUsers(data.onlineUsers ?? []);
+        }
       } catch {
-        // Ignore if client auth hasn't hydrated yet
+        // Ignore transient network errors
       }
     };
 
-    void writePresence();
-    const heartbeat = setInterval(() => {
-      void writePresence();
-    }, 25_000);
-
-    const q = query(
-      collection(db, "squad_presence"),
-      where("squad_id", "==", squad.id)
-    );
-    const unsub = onSnapshot(
-      q,
-      (snap) => {
-        const cutoff = Date.now() - 65_000;
-        const active: Array<{ userId: string; displayName: string }> = [];
-        snap.docs.forEach((d) => {
-          const data = d.data();
-          if (Number(data.last_seen ?? 0) >= cutoff) {
-            active.push({
-              userId: data.user_id as string,
-              displayName: data.display_name as string,
-            });
-          }
-        });
-        setOnlineUsers(active);
-      },
-      () => {
-        // Graceful fallback if Firestore client rules/auth aren't active
-      }
-    );
+    void pingPresence();
+    const interval = setInterval(() => {
+      void pingPresence();
+    }, 15_000);
 
     return () => {
-      clearInterval(heartbeat);
-      unsub();
-      if (auth.currentUser) {
-        void deleteDoc(presenceRef).catch(() => undefined);
-      }
+      active = false;
+      clearInterval(interval);
     };
-  }, [squad.id, user.id, user.displayName]);
+  }, [squad.id]);
 
   const navItems = [
     {
@@ -180,7 +129,7 @@ export function SquadShell({ squad, user, children }: SquadShellProps) {
                 <Users className="h-3.5 w-3.5 text-[#299A78]" />
                 {onlineUsers.length > 0
                   ? `${onlineUsers.length} online now`
-                  : "Realtime ready"}
+                  : "1 online now"}
               </span>
             </div>
             <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#102A42]">

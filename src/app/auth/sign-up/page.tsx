@@ -4,14 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { UserPlus } from "lucide-react";
-import {
-  createUserWithEmailAndPassword,
-  updateProfile,
-} from "firebase/auth";
-import {
-  getFirebaseAuth,
-  isFirebaseClientConfigured,
-} from "@/lib/firebase/client";
 import { TopNav } from "@/components/layout/TopNav";
 
 export default function SignUpPage() {
@@ -26,13 +18,6 @@ export default function SignUpPage() {
     e.preventDefault();
     setError(null);
 
-    if (!isFirebaseClientConfigured()) {
-      setError(
-        "Firebase client environment variables are missing. Configure .env.local first."
-      );
-      return;
-    }
-
     if (displayName.trim().length < 2) {
       setError("Display name must be at least 2 characters.");
       return;
@@ -40,27 +25,19 @@ export default function SignUpPage() {
 
     setLoading(true);
     try {
-      const auth = getFirebaseAuth();
-      const cred = await createUserWithEmailAndPassword(
-        auth,
-        email.trim(),
-        password
-      );
-      await updateProfile(cred.user, { displayName: displayName.trim() });
-      const idToken = await cred.user.getIdToken(true);
-
-      const sessionRes = await fetch("/api/auth/session", {
+      const res = await fetch("/api/auth/sign-up", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          idToken,
           displayName: displayName.trim(),
+          email: email.trim(),
+          password,
         }),
       });
 
-      if (!sessionRes.ok) {
-        const data = await sessionRes.json();
-        setError(data.error ?? "Failed to create server session.");
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "Registration failed.");
         return;
       }
 
