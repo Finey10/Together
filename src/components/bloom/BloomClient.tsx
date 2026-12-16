@@ -150,12 +150,12 @@ export function BloomClient({
               <Sparkles className="h-3.5 w-3.5" />
               BLOOM — AI ORCHESTRATOR & COACH
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full border border-[#9FD0BF] bg-[#E3F1EC] px-2.5 py-0.5 text-[11px] font-bold text-[#1F5E4B] dark:border-[#76E7BE]/30 dark:bg-[#0F2721] dark:text-[#76E7BE]">
+            <span className="inline-flex items-center gap-1 rounded-full border border-[#9FD0BF] bg-[#E3F1EC] px-2.5 py-0.5 text-[11px] font-bold text-[#1F5E4B] dark:border-[#76E7BE]/35 dark:bg-[#172C24] dark:text-[#76E7BE]">
               <ShieldCheck className="h-3.5 w-3.5" />
               Propose-Only & Source-Grounded
             </span>
           </div>
-          <p className="mt-2.5 text-xs leading-relaxed text-[#5F6D80] dark:text-[#98A4B7]">
+          <p className="mt-2.5 text-xs leading-relaxed text-[#786252] dark:text-[#C2AE9D]">
             Bloom routes your request through Knowledge Research, Learning
             Coach, and Citation Validation—and never publishes shared notes
             without your approval or reads open assessment keys.
@@ -166,7 +166,7 @@ export function BloomClient({
               <select
                 value={topicId}
                 onChange={(e) => setTopicId(e.target.value)}
-                className="rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-xs text-[#263042] dark:border-white/15 dark:bg-[#0B0F17] dark:text-[#ECE9E2]"
+                className="rounded-xl border border-[#DFD0C0] bg-[#FAF4EC] px-3 py-2 text-xs text-[#2C1E15] focus:border-[#C97F49] focus:outline-none dark:border-[#F4B37D]/25 dark:bg-[#19120D] dark:text-[#F7EDE2] dark:focus:border-[#F4B37D]"
               >
                 <option value="">All Topics</option>
                 {topics.map((t) => (
@@ -179,7 +179,7 @@ export function BloomClient({
               <select
                 value={roundId}
                 onChange={(e) => setRoundId(e.target.value)}
-                className="rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-xs text-[#263042] dark:border-white/15 dark:bg-[#0B0F17] dark:text-[#ECE9E2]"
+                className="rounded-xl border border-[#DFD0C0] bg-[#FAF4EC] px-3 py-2 text-xs text-[#2C1E15] focus:border-[#C97F49] focus:outline-none dark:border-[#F4B37D]/25 dark:bg-[#19120D] dark:text-[#F7EDE2] dark:focus:border-[#F4B37D]"
               >
                 <option value="">No Round Context</option>
                 {rounds.map((r) => (
@@ -201,7 +201,7 @@ export function BloomClient({
                       | "recommend_topic"
                   )
                 }
-                className="rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-xs text-[#263042] dark:border-white/15 dark:bg-[#0B0F17] dark:text-[#ECE9E2]"
+                className="rounded-xl border border-[#DFD0C0] bg-[#FAF4EC] px-3 py-2 text-xs text-[#2C1E15] focus:border-[#C97F49] focus:outline-none dark:border-[#F4B37D]/25 dark:bg-[#19120D] dark:text-[#F7EDE2] dark:focus:border-[#F4B37D]"
               >
                 <option value="auto">Auto-Route Operation</option>
                 <option value="explain_misconception">
@@ -223,7 +223,7 @@ export function BloomClient({
                     "Explain the FaultLine misconception using our uploaded notes and draft a resolution note."
                   )
                 }
-                className="rounded-full border border-[#8DA8C4] bg-[#DCE7F3]/50 px-3 py-1 text-[11px] font-bold text-[#263042] hover:bg-[#A5BDD6] dark:border-[#99C2EC]/30 dark:bg-[#152033] dark:text-[#99C2EC] dark:hover:bg-[#1C2C46]"
+                className="rounded-full border border-[#D49664] bg-[#F4B37D]/25 px-3 py-1 text-[11px] font-bold text-[#2C1E15] hover:bg-[#F4B37D]/45 dark:border-[#F4B37D]/35 dark:bg-[#2E2016] dark:text-[#F4B37D] dark:hover:bg-[#3D2B1D]"
               >
                 Explain FaultLine misconception & draft note
               </button>
@@ -232,7 +232,7 @@ export function BloomClient({
                 onClick={() =>
                   setPrompt("What topic should our squad study next?")
                 }
-                className="rounded-full border border-[#8DA8C4] bg-[#DCE7F3]/50 px-3 py-1 text-[11px] font-bold text-[#263042] hover:bg-[#A5BDD6] dark:border-[#99C2EC]/30 dark:bg-[#152033] dark:text-[#99C2EC] dark:hover:bg-[#1C2C46]"
+                className="rounded-full border border-[#B4B7DE] bg-[#E8E7F5]/75 px-3 py-1 text-[11px] font-bold text-[#2C1E15] hover:bg-[#D7D8EF] dark:border-[#7A7FB8]/40 dark:bg-[#222544] dark:text-[#C5C8EC] dark:hover:bg-[#2D3158]"
               >
                 Recommend next topic
               </button>
@@ -245,12 +245,12 @@ export function BloomClient({
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
                 placeholder="Ask Bloom to retrieve sources, explain a misconception, or propose a resolution note..."
-                className="flex-1 rounded-full border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#263042] focus:border-[#263042] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#0B0F17] dark:text-[#ECE9E2] dark:focus:border-[#99C2EC]"
+                className="flex-1 rounded-full border border-[#DFD0C0] bg-[#FAF4EC] px-4 py-2.5 text-sm text-[#2C1E15] placeholder:text-[#A18A77] focus:border-[#C97F49] focus:bg-[#FFFBF6] focus:outline-none dark:border-[#F4B37D]/25 dark:bg-[#19120D] dark:text-[#F7EDE2] dark:focus:border-[#F4B37D]"
               />
               <button
                 type="submit"
                 disabled={running || !prompt.trim()}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#263042] px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white transition hover:bg-[#1E2736] disabled:opacity-50 dark:bg-[#99C2EC] dark:text-[#080B10] dark:hover:bg-[#B2D3F4]"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#2C1E15] px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-[#FAF4EC] transition hover:bg-[#1B120C] disabled:opacity-50 dark:bg-[#F4B37D] dark:text-[#1B120C] dark:hover:bg-[#F7C395]"
               >
                 {running ? (
                   <>
@@ -258,7 +258,7 @@ export function BloomClient({
                   </>
                 ) : (
                   <>
-                    <Send className="h-4 w-4 text-[#A5BDD6] dark:text-[#080B10]" />{" "}
+                    <Send className="h-4 w-4 text-[#F4B37D] dark:text-[#1B120C]" />{" "}
                     Ask Bloom
                   </>
                 )}
@@ -269,7 +269,7 @@ export function BloomClient({
 
         <div className="space-y-4">
           {interactions.length === 0 ? (
-            <div className="card-surface p-8 text-center text-xs text-[#5F6D80] dark:text-[#98A4B7]">
+            <div className="card-surface p-8 text-center text-xs text-[#786252] dark:text-[#C2AE9D]">
               No Bloom orchestrations run yet. Ask a question above to retrieve
               grounded passages from your squad’s PDFs.
             </div>
@@ -277,7 +277,7 @@ export function BloomClient({
             interactions.map((item) => (
               <div key={item.id} className="card-surface space-y-3 p-5">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm font-extrabold text-[#263042] dark:text-[#ECE9E2]">
+                  <p className="text-sm font-extrabold text-[#2C1E15] dark:text-[#F7EDE2]">
                     {item.prompt}
                   </p>
                   <span className="pill-steel shrink-0 px-2.5 py-0.5 text-[10px] font-extrabold uppercase">
@@ -285,13 +285,13 @@ export function BloomClient({
                   </span>
                 </div>
 
-                <p className="whitespace-pre-wrap text-sm leading-relaxed text-[#5F6D80] dark:text-[#A4B0C2]">
+                <p className="whitespace-pre-wrap text-sm leading-relaxed text-[#786252] dark:text-[#D5C3B3]">
                   {item.response_text}
                 </p>
 
                 {Array.isArray(item.sources) && item.sources.length > 0 && (
-                  <div className="rounded-xl border border-[#8DA8C4] bg-[#DCE7F3]/45 p-3 dark:border-[#99C2EC]/30 dark:bg-[#152033]">
-                    <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase text-[#263042] dark:text-[#99C2EC]">
+                  <div className="rounded-xl border border-[#D49664] bg-[#F4B37D]/20 p-3 dark:border-[#F4B37D]/35 dark:bg-[#2E2016]">
+                    <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase text-[#2C1E15] dark:text-[#F4B37D]">
                       <BookOpen className="h-3.5 w-3.5" /> Retrieved & Validated
                       PDF Sources
                     </p>
@@ -299,9 +299,9 @@ export function BloomClient({
                       {item.sources.map((src, idx) => (
                         <li
                           key={idx}
-                          className="text-xs text-[#5F6D80] dark:text-[#A4B0C2]"
+                          className="text-xs text-[#786252] dark:text-[#D5C3B3]"
                         >
-                          <strong className="text-[#263042] dark:text-[#ECE9E2]">
+                          <strong className="text-[#2C1E15] dark:text-[#F7EDE2]">
                             {src.fileName} (Page {src.pageNumber}):
                           </strong>{" "}
                           “{src.excerpt}”
@@ -319,16 +319,16 @@ export function BloomClient({
       {/* Pending Action Proposals Sidebar */}
       <div className="space-y-4">
         <div className="card-surface p-5">
-          <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#263042] dark:text-base dark:text-[#ECE9E2]">
+          <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#2C1E15] dark:text-base dark:text-[#F7EDE2]">
             PENDING APPROVALS ({pendingProposals.length})
           </h2>
-          <p className="mt-1.5 text-xs text-[#5F6D80] dark:text-[#98A4B7]">
+          <p className="mt-1.5 text-xs text-[#786252] dark:text-[#C2AE9D]">
             Bloom proposals never modify shared squad knowledge until a student
             explicitly approves them.
           </p>
 
           {proposals.length === 0 ? (
-            <p className="mt-4 text-xs text-[#5F6D80] dark:text-[#98A4B7]">
+            <p className="mt-4 text-xs text-[#786252] dark:text-[#C2AE9D]">
               No proposals created yet.
             </p>
           ) : (
@@ -346,30 +346,30 @@ export function BloomClient({
                 return (
                   <div
                     key={prop.id}
-                    className="rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-3.5 text-xs dark:border-white/15 dark:bg-[#0D131E]"
+                    className="rounded-xl border border-[#DFD0C0] bg-[#FAF4EC] p-3.5 text-xs dark:border-[#F4B37D]/20 dark:bg-[#19120D]"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-extrabold uppercase text-[#263042] dark:text-[#99C2EC]">
+                      <span className="font-extrabold uppercase text-[#2C1E15] dark:text-[#F4B37D]">
                         {prop.action_type.replaceAll("_", " ")}
                       </span>
                       <span
                         className={`rounded-full border px-2 py-0.5 text-[10px] font-extrabold uppercase ${
                           prop.approval_status === "approved"
-                            ? "border-[#9FD0BF] bg-[#E3F1EC] text-[#1F5E4B] dark:border-[#76E7BE]/30 dark:bg-[#0F2721] dark:text-[#76E7BE]"
+                            ? "border-[#9FD0BF] bg-[#E3F1EC] text-[#1F5E4B] dark:border-[#76E7BE]/35 dark:bg-[#172C24] dark:text-[#76E7BE]"
                             : prop.approval_status === "rejected"
-                            ? "border-[#EAB8B8] bg-[#FBEAEA] text-[#9B2C2C] dark:border-[#F87171]/30 dark:bg-[#2A1419] dark:text-[#FCA5A5]"
-                            : "border-[#E6CE93] bg-[#FBF3DF] text-[#8A5A14] dark:border-[#FBBF24]/30 dark:bg-[#271F10] dark:text-[#FCD34D]"
+                            ? "border-[#EAB8B8] bg-[#FBEAEA] text-[#9B2C2C] dark:border-[#F87171]/35 dark:bg-[#361A18] dark:text-[#FCA5A5]"
+                            : "border-[#E8BF90] bg-[#FDF0DF] text-[#8E5322] dark:border-[#F4B37D]/40 dark:bg-[#382616] dark:text-[#F4B37D]"
                         }`}
                       >
                         {prop.approval_status}
                       </span>
                     </div>
 
-                    <p className="mt-1.5 font-bold text-[#263042] dark:text-[#ECE9E2]">
+                    <p className="mt-1.5 font-bold text-[#2C1E15] dark:text-[#F7EDE2]">
                       {prop.summary}
                     </p>
                     {contentPreview && (
-                      <p className="mt-1 line-clamp-4 text-[#5F6D80] dark:text-[#98A4B7]">
+                      <p className="mt-1 line-clamp-4 text-[#786252] dark:text-[#C2AE9D]">
                         {contentPreview}
                       </p>
                     )}
@@ -381,7 +381,7 @@ export function BloomClient({
                           onClick={() =>
                             handleResolveProposal(prop.id, "approved")
                           }
-                          className="inline-flex flex-1 items-center justify-center gap-1 rounded-full bg-[#263042] px-2.5 py-1.5 font-bold text-white hover:bg-[#1E2736] dark:bg-[#99C2EC] dark:text-[#080B10]"
+                          className="inline-flex flex-1 items-center justify-center gap-1 rounded-full bg-[#2C1E15] px-2.5 py-1.5 font-bold text-[#FAF4EC] hover:bg-[#1B120C] dark:bg-[#F4B37D] dark:text-[#1B120C] dark:hover:bg-[#F7C395]"
                         >
                           <Check className="h-3.5 w-3.5" /> Approve
                         </button>
@@ -390,7 +390,7 @@ export function BloomClient({
                           onClick={() =>
                             handleResolveProposal(prop.id, "rejected")
                           }
-                          className="inline-flex flex-1 items-center justify-center gap-1 rounded-full border border-[#EAB8B8] bg-[#FBEAEA] px-2.5 py-1.5 font-bold text-[#9B2C2C] hover:bg-[#F5D6D6] dark:border-[#F87171]/35 dark:bg-[#2A1419] dark:text-[#FCA5A5]"
+                          className="inline-flex flex-1 items-center justify-center gap-1 rounded-full border border-[#EAB8B8] bg-[#FBEAEA] px-2.5 py-1.5 font-bold text-[#9B2C2C] hover:bg-[#F5D6D6] dark:border-[#F87171]/35 dark:bg-[#361A18] dark:text-[#FCA5A5]"
                         >
                           <X className="h-3.5 w-3.5" /> Reject
                         </button>

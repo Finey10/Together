@@ -7,32 +7,32 @@ const CLASSIFICATION_STYLES: Record<
   insufficient_evidence: {
     label: "Insufficient Evidence",
     classes:
-      "bg-[#DCE7F3] text-[#263042] border-[#A5BDD6] dark:bg-[#172336] dark:text-[#99C2EC] dark:border-[#99C2EC]/35",
+      "bg-[#E8E7F5] text-[#3C437A] border-[#B4B7DE] dark:bg-[#222544] dark:text-[#B4B8E8] dark:border-[#7A7FB8]/45",
   },
   shared_blind_spot: {
     label: "Shared Blind Spot",
     classes:
-      "bg-[#FBEAEA] text-[#9B2C2C] border-[#EAB8B8] dark:bg-[#2A1419] dark:text-[#FCA5A5] dark:border-[#F87171]/35",
+      "bg-[#FBEAEA] text-[#9B2C2C] border-[#EAB8B8] dark:bg-[#361A18] dark:text-[#FCA5A5] dark:border-[#F87171]/35",
   },
   solid: {
     label: "Solid Understanding",
     classes:
-      "bg-[#E3F1EC] text-[#1F5E4B] border-[#9FD0BF] dark:bg-[#0F2721] dark:text-[#76E7BE] dark:border-[#76E7BE]/35",
+      "bg-[#E3F1EC] text-[#1F5E4B] border-[#9FD0BF] dark:bg-[#172C24] dark:text-[#76E7BE] dark:border-[#76E7BE]/35",
   },
   fragile: {
     label: "Fragile Understanding",
     classes:
-      "bg-[#FBF3DF] text-[#8A5A14] border-[#E6CE93] dark:bg-[#271F10] dark:text-[#FCD34D] dark:border-[#FBBF24]/35",
+      "bg-[#FDF0DF] text-[#9A581B] border-[#E8BF90] dark:bg-[#382616] dark:text-[#F4B37D] dark:border-[#F4B37D]/45",
   },
   split_understanding: {
     label: "Split Understanding",
     classes:
-      "bg-[#F9EDE4] text-[#9A4A1C] border-[#E5C1A7] dark:bg-[#281A12] dark:text-[#FDBA74] dark:border-[#FB923C]/35",
+      "bg-[#F9E8DC] text-[#9A4A1C] border-[#E5B89A] dark:bg-[#352116] dark:text-[#FDBA74] dark:border-[#FB923C]/35",
   },
   knowledge_gap: {
     label: "Knowledge Gap",
     classes:
-      "bg-[#E6ECF5] text-[#263042] border-[#A5BDD6] dark:bg-[#182235] dark:text-[#99C2EC] dark:border-[#99C2EC]/35",
+      "bg-[#EEE9F7] text-[#3C437A] border-[#C6BCE4] dark:bg-[#252440] dark:text-[#C5C9F4] dark:border-[#7A7FB8]/40",
   },
 };
 
@@ -43,31 +43,31 @@ const TOPIC_STATUS_STYLES: Record<
   unassessed: {
     label: "Unassessed",
     classes:
-      "bg-[#F1F4F8] text-[#5F6D80] border-[#CBD5E1] dark:bg-[#161D2B] dark:text-[#98A4B7] dark:border-white/15",
-    dot: "bg-[#8B98AA]",
+      "bg-[#F4ECE3] text-[#786252] border-[#DFD0C0] dark:bg-[#291E16] dark:text-[#C2AE9D] dark:border-[#F4B37D]/20",
+    dot: "bg-[#A18A77]",
   },
   insufficient_evidence: {
     label: "Insufficient Evidence",
     classes:
-      "bg-[#DCE7F3] text-[#263042] border-[#A5BDD6] dark:bg-[#172336] dark:text-[#99C2EC] dark:border-[#99C2EC]/35",
-    dot: "bg-[#5D7EA0] dark:bg-[#99C2EC]",
+      "bg-[#E8E7F5] text-[#3C437A] border-[#B4B7DE] dark:bg-[#222544] dark:text-[#B4B8E8] dark:border-[#7A7FB8]/40",
+    dot: "bg-[#5B609A] dark:bg-[#7A7FB8]",
   },
   weak: {
     label: "Weak",
     classes:
-      "bg-[#FBEAEA] text-[#9B2C2C] border-[#EAB8B8] dark:bg-[#2A1419] dark:text-[#FCA5A5] dark:border-[#F87171]/35",
+      "bg-[#FBEAEA] text-[#9B2C2C] border-[#EAB8B8] dark:bg-[#361A18] dark:text-[#FCA5A5] dark:border-[#F87171]/35",
     dot: "bg-[#C53030] dark:bg-[#F87171]",
   },
   fragile: {
     label: "Fragile",
     classes:
-      "bg-[#FBF3DF] text-[#8A5A14] border-[#E6CE93] dark:bg-[#271F10] dark:text-[#FCD34D] dark:border-[#FBBF24]/35",
-    dot: "bg-[#C07F1B] dark:bg-[#FBBF24]",
+      "bg-[#FDF0DF] text-[#9A581B] border-[#E8BF90] dark:bg-[#382616] dark:text-[#F4B37D] dark:border-[#F4B37D]/45",
+    dot: "bg-[#C97F49] dark:bg-[#F4B37D]",
   },
   solid: {
     label: "Solid",
     classes:
-      "bg-[#E3F1EC] text-[#1F5E4B] border-[#9FD0BF] dark:bg-[#0F2721] dark:text-[#76E7BE] dark:border-[#76E7BE]/35",
+      "bg-[#E3F1EC] text-[#1F5E4B] border-[#9FD0BF] dark:bg-[#172C24] dark:text-[#76E7BE] dark:border-[#76E7BE]/35",
     dot: "bg-[#2C7A62] dark:bg-[#76E7BE]",
   },
 };

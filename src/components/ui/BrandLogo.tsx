@@ -9,7 +9,7 @@ export function BrandLogo({
 }) {
   return (
     <span
-      className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-xl border-[1.5px] border-[#263042] bg-white shadow-2xs dark:border-[#99C2EC]/60 ${className}`}
+      className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-xl border-[1.5px] border-[#786252] bg-[#FFFBF6] shadow-2xs dark:border-[#F4B37D]/60 ${className}`}
       style={{ width: size, height: size }}
     >
       <Image

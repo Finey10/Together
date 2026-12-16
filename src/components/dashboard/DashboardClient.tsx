@@ -143,7 +143,7 @@ export function DashboardClient({
             <div>
               <Link
                 href="/"
-                className="mb-6 flex items-center gap-2.5 px-2 text-[#263042] dark:text-[#ECE9E2]"
+                className="mb-6 flex items-center gap-2.5 px-2 text-[#2C1E15] dark:text-[#F7EDE2]"
               >
                 <BrandLogo size={36} />
                 <span className="text-sm font-extrabold uppercase tracking-wider dark:font-editorial dark:text-base">
@@ -157,12 +157,12 @@ export function DashboardClient({
                   onClick={() => setActiveTab("squads")}
                   className={`flex shrink-0 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-xs font-bold transition ${
                     activeTab === "squads"
-                      ? "bg-white text-[#263042] shadow-xs dark:bg-[#99C2EC] dark:text-[#080B10]"
-                      : "text-[#263042]/80 hover:bg-white/40 hover:text-[#263042] dark:text-[#98A4B7] dark:hover:bg-white/10 dark:hover:text-[#ECE9E2]"
+                      ? "bg-[#FFFBF6] text-[#2C1E15] shadow-xs dark:bg-[#F4B37D] dark:text-[#1B120C]"
+                      : "text-[#2C1E15]/80 hover:bg-white/40 hover:text-[#2C1E15] dark:text-[#C2AE9D] dark:hover:bg-white/10 dark:hover:text-[#F7EDE2]"
                   }`}
                 >
                   <BarChart3 className="h-4 w-4 shrink-0" />
-                  <span>efficiency</span>
+                  <span>focus</span>
                 </button>
 
                 <button
@@ -170,8 +170,8 @@ export function DashboardClient({
                   onClick={() => setActiveTab("calendar")}
                   className={`flex shrink-0 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-xs font-bold transition ${
                     activeTab === "calendar"
-                      ? "bg-white text-[#263042] shadow-xs dark:bg-[#99C2EC] dark:text-[#080B10]"
-                      : "text-[#263042]/80 hover:bg-white/40 hover:text-[#263042] dark:text-[#98A4B7] dark:hover:bg-white/10 dark:hover:text-[#ECE9E2]"
+                      ? "bg-[#FFFBF6] text-[#2C1E15] shadow-xs dark:bg-[#F4B37D] dark:text-[#1B120C]"
+                      : "text-[#2C1E15]/80 hover:bg-white/40 hover:text-[#2C1E15] dark:text-[#C2AE9D] dark:hover:bg-white/10 dark:hover:text-[#F7EDE2]"
                   }`}
                 >
                   <Calendar className="h-4 w-4 shrink-0" />
@@ -180,7 +180,7 @@ export function DashboardClient({
 
                 <Link
                   href="/squads/new"
-                  className="flex shrink-0 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-xs font-bold text-[#263042]/80 transition hover:bg-white/40 hover:text-[#263042] dark:text-[#98A4B7] dark:hover:bg-white/10 dark:hover:text-[#ECE9E2]"
+                  className="flex shrink-0 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-xs font-bold text-[#2C1E15]/80 transition hover:bg-white/40 hover:text-[#2C1E15] dark:text-[#C2AE9D] dark:hover:bg-white/10 dark:hover:text-[#F7EDE2]"
                 >
                   <Plus className="h-4 w-4 shrink-0" />
                   <span>new squad</span>
@@ -190,7 +190,7 @@ export function DashboardClient({
                   type="button"
                   onClick={handleToggleOptIn}
                   disabled={savingOptIn}
-                  className="flex shrink-0 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-xs font-bold text-[#263042]/80 transition hover:bg-white/40 hover:text-[#263042] dark:text-[#98A4B7] dark:hover:bg-white/10 dark:hover:text-[#ECE9E2]"
+                  className="flex shrink-0 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-xs font-bold text-[#2C1E15]/80 transition hover:bg-white/40 hover:text-[#2C1E15] dark:text-[#C2AE9D] dark:hover:bg-white/10 dark:hover:text-[#F7EDE2]"
                 >
                   <Sparkles className="h-4 w-4 shrink-0" />
                   <span>peer: {optIn ? "on" : "off"}</span>
@@ -202,24 +202,24 @@ export function DashboardClient({
               type="button"
               onClick={handleSignOut}
               disabled={signingOut}
-              className="mt-4 hidden items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-[#263042] shadow-2xs transition hover:bg-[#F1F4F8] disabled:opacity-60 dark:border dark:border-white/15 dark:bg-[#111826] dark:text-[#ECE9E2] dark:hover:bg-white/10 lg:flex"
+              className="mt-4 hidden items-center justify-center gap-2 rounded-xl bg-[#FFFBF6] px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-[#2C1E15] shadow-2xs transition hover:bg-[#FAF4EC] disabled:opacity-60 dark:border dark:border-[#F4B37D]/25 dark:bg-[#241912] dark:text-[#F7EDE2] dark:hover:bg-white/10 lg:flex"
             >
               <LogOut className="h-3.5 w-3.5" />
               {signingOut ? "Signing out" : "LOG OUT"}
             </button>
           </aside>
 
-          <div className="bg-[#F8FAFC] p-5 dark:bg-[#0C1018] sm:p-7">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#CBD5E1] pb-5 dark:border-white/10">
+          <div className="bg-transparent p-5 sm:p-7">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#DFD0C0] pb-5 dark:border-[#F4B37D]/20">
               <div>
-                <h1 className="text-2xl font-extrabold uppercase tracking-tight text-[#263042] dark:font-editorial dark:text-3xl dark:font-semibold dark:text-[#ECE9E2] sm:text-3xl">
+                <h1 className="text-2xl font-extrabold uppercase tracking-tight text-[#2C1E15] dark:font-editorial dark:text-3xl dark:font-semibold dark:text-[#F7EDE2] sm:text-3xl">
                   HELLO,{" "}
-                  <span className="dark:italic dark:text-[#99C2EC]">
+                  <span className="dark:italic dark:text-[#F4B37D]">
                     {user.displayName.toUpperCase()}.
                   </span>
                 </h1>
-                <p className="mt-0.5 text-xs text-[#5F6D80] dark:text-[#98A4B7]">
-                  every day is a new opportunity to master concepts together
+                <p className="mt-0.5 text-xs text-[#786252] dark:text-[#C2AE9D]">
+                  from dawn focus to night mastery — study together
                 </p>
               </div>
 
@@ -228,14 +228,14 @@ export function DashboardClient({
 
                 <div className="hidden items-center gap-2.5 sm:flex">
                   <div className="text-right leading-tight">
-                    <p className="text-xs font-bold text-[#263042] dark:text-[#ECE9E2]">
+                    <p className="text-xs font-bold text-[#2C1E15] dark:text-[#F7EDE2]">
                       {user.displayName}
                     </p>
-                    <p className="text-[11px] text-[#5F6D80] dark:text-[#98A4B7]">
+                    <p className="text-[11px] text-[#786252] dark:text-[#C2AE9D]">
                       student
                     </p>
                   </div>
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#263042] bg-[#A5BDD6] text-xs font-extrabold text-[#263042] dark:border-[#99C2EC]/50 dark:bg-[#162235] dark:text-[#99C2EC]">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#786252] bg-[#F4B37D] text-xs font-extrabold text-[#2C1E15] dark:border-[#F4B37D]/50 dark:bg-[#362519] dark:text-[#F4B37D]">
                     {initials || "ST"}
                   </span>
                 </div>
@@ -243,7 +243,7 @@ export function DashboardClient({
                 <Link
                   href="/squads/new"
                   title="Create Study Squad"
-                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#8DA8C4] bg-[#A5BDD6] text-[#263042] transition hover:bg-[#95B0CD] dark:border-[#99C2EC] dark:bg-[#99C2EC] dark:text-[#080B10] dark:hover:bg-[#B2D3F4]"
+                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#D49664] bg-[#F4B37D] text-[#2C1E15] transition hover:bg-[#EAA36A] dark:border-[#F4B37D] dark:bg-[#F4B37D] dark:text-[#1B120C] dark:hover:bg-[#F7C395]"
                 >
                   <Plus className="h-4.5 w-4.5" />
                 </Link>
@@ -252,7 +252,7 @@ export function DashboardClient({
                   type="button"
                   onClick={handleSignOut}
                   disabled={signingOut}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3 text-[11px] font-bold uppercase text-[#263042] dark:border-white/15 dark:bg-[#111826] dark:text-[#ECE9E2] lg:hidden"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#DFD0C0] bg-[#FFFBF6] px-3 text-[11px] font-bold uppercase text-[#2C1E15] dark:border-[#F4B37D]/25 dark:bg-[#241912] dark:text-[#F7EDE2] lg:hidden"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                 </button>
@@ -266,19 +266,19 @@ export function DashboardClient({
                   className="card-surface flex flex-col gap-2.5 p-3.5 sm:flex-row sm:items-center"
                 >
                   <div className="relative flex-1">
-                    <KeyRound className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-[#5F6D80] dark:text-[#98A4B7]" />
+                    <KeyRound className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-[#786252] dark:text-[#C2AE9D]" />
                     <input
                       type="text"
                       value={inviteCode}
                       onChange={(e) => setInviteCode(e.target.value)}
                       placeholder="Enter squad invite code (e.g. TG-A1B2C3)..."
-                      className="w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] py-2.5 pl-10 pr-4 text-xs font-semibold uppercase text-[#263042] transition focus:border-[#263042] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#0B0F17] dark:text-[#ECE9E2] dark:focus:border-[#99C2EC]"
+                      className="w-full rounded-xl border border-[#DFD0C0] bg-[#FAF4EC] py-2.5 pl-10 pr-4 text-xs font-semibold uppercase text-[#2C1E15] transition focus:border-[#2C1E15] focus:bg-white focus:outline-none dark:border-[#F4B37D]/25 dark:bg-[#19120D] dark:text-[#F7EDE2] dark:focus:border-[#F4B37D]"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={joining || !inviteCode.trim()}
-                    className="rounded-full border border-[#263042] bg-[#263042] px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white transition hover:bg-[#1E2736] disabled:opacity-50 dark:border-[#99C2EC] dark:bg-[#99C2EC] dark:text-[#080B10] dark:hover:bg-[#B2D3F4]"
+                    className="rounded-full border border-[#2C1E15] bg-[#2C1E15] px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-[#FAF4EC] transition hover:bg-[#1B120C] disabled:opacity-50 dark:border-[#F4B37D] dark:bg-[#F4B37D] dark:text-[#1B120C] dark:hover:bg-[#F7C395]"
                   >
                     {joining ? "Joining..." : "Join Squad"}
                   </button>
@@ -293,13 +293,13 @@ export function DashboardClient({
                       <button
                         type="button"
                         onClick={() => setActiveTab("squads")}
-                        className="text-xs font-bold text-[#263042] underline dark:text-[#99C2EC]"
+                        className="text-xs font-bold text-[#2C1E15] underline dark:text-[#F4B37D]"
                       >
                         Back to Squads
                       </button>
                     </div>
                     {upcomingExams.length === 0 ? (
-                      <p className="mt-4 text-xs text-[#5F6D80] dark:text-[#98A4B7]">
+                      <p className="mt-4 text-xs text-[#786252] dark:text-[#C2AE9D]">
                         No examination dates scheduled yet. Set an exam date
                         when creating a squad.
                       </p>
@@ -309,13 +309,13 @@ export function DashboardClient({
                           <Link
                             key={s.id}
                             href={`/squads/${s.id}`}
-                            className="flex items-center justify-between rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-3.5 transition hover:border-[#263042] dark:border-white/15 dark:bg-[#0D131E] dark:hover:border-[#99C2EC]"
+                            className="flex items-center justify-between rounded-xl border border-[#DFD0C0] bg-[#FAF4EC]/80 p-3.5 transition hover:border-[#2C1E15] dark:border-[#F4B37D]/20 dark:bg-[#19120D]/80 dark:hover:border-[#F4B37D]"
                           >
                             <div>
-                              <p className="text-xs font-extrabold uppercase text-[#263042] dark:text-[#ECE9E2]">
+                              <p className="text-xs font-extrabold uppercase text-[#2C1E15] dark:text-[#F7EDE2]">
                                 {s.name}
                               </p>
-                              <p className="text-[11px] text-[#5F6D80] dark:text-[#98A4B7]">
+                              <p className="text-[11px] text-[#786252] dark:text-[#C2AE9D]">
                                 {s.subject}
                               </p>
                             </div>
@@ -330,12 +330,12 @@ export function DashboardClient({
                 ) : (
                   <div>
                     <div className="mb-3 flex items-center justify-between">
-                      <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#263042] dark:text-base dark:text-[#ECE9E2]">
+                      <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#2C1E15] dark:text-base dark:text-[#F7EDE2]">
                         MY STUDY SQUADS ({initialSquads.length})
                       </h2>
                       <Link
                         href="/squads/new"
-                        className="text-xs font-bold text-[#263042] underline decoration-[#A5BDD6] decoration-2 underline-offset-4 dark:text-[#99C2EC] dark:decoration-[#99C2EC]/50"
+                        className="text-xs font-bold text-[#2C1E15] underline decoration-[#F4B37D] decoration-2 underline-offset-4 dark:text-[#F4B37D]"
                       >
                         + create squad
                       </Link>
@@ -343,19 +343,19 @@ export function DashboardClient({
 
                     {initialSquads.length === 0 ? (
                       <div className="card-surface p-10 text-center">
-                        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-[#263042] bg-[#A5BDD6] text-[#263042] dark:border-[#99C2EC]/40 dark:bg-[#172336] dark:text-[#99C2EC]">
+                        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-[#D49664] bg-[#F4B37D] text-[#2C1E15]">
                           <Users className="h-6 w-6" />
                         </div>
-                        <h3 className="mt-4 text-sm font-extrabold uppercase text-[#263042] dark:text-[#ECE9E2]">
+                        <h3 className="mt-4 text-sm font-extrabold uppercase text-[#2C1E15] dark:text-[#F7EDE2]">
                           No study squads yet
                         </h3>
-                        <p className="mx-auto mt-1 max-w-sm text-xs text-[#5F6D80] dark:text-[#98A4B7]">
+                        <p className="mx-auto mt-1 max-w-sm text-xs text-[#786252] dark:text-[#C2AE9D]">
                           Create your first squad for an upcoming exam or join
                           one with an invite code above.
                         </p>
                         <Link
                           href="/squads/new"
-                          className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#263042] px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white dark:bg-[#99C2EC] dark:text-[#080B10]"
+                          className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#2C1E15] px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-[#FAF4EC] dark:bg-[#F4B37D] dark:text-[#1B120C]"
                         >
                           <Plus className="h-3.5 w-3.5" /> Create Squad
                         </Link>
@@ -363,13 +363,13 @@ export function DashboardClient({
                     ) : (
                       <div className="space-y-3">
                         {initialSquads.map((squad, idx) => {
-                          const isDark = idx % 2 === 1;
+                          const isTwilight = idx % 2 === 1;
                           return (
                             <Link
                               key={squad.id}
                               href={`/squads/${squad.id}`}
                               className={`group block p-4 transition hover:-translate-y-0.5 hover:shadow-md ${
-                                isDark ? "card-charcoal" : "card-steel"
+                                isTwilight ? "card-charcoal" : "card-steel"
                               }`}
                             >
                               <div className="flex items-start justify-between gap-3">
@@ -377,18 +377,18 @@ export function DashboardClient({
                                   <div className="flex flex-wrap items-center gap-2">
                                     <span
                                       className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
-                                        isDark
-                                          ? "bg-white/15 text-[#A5BDD6] dark:text-[#99C2EC]"
-                                          : "bg-white/75 text-[#263042] dark:bg-[#99C2EC]/20 dark:text-[#99C2EC]"
+                                        isTwilight
+                                          ? "bg-white/15 text-[#D7D9F2]"
+                                          : "bg-[#FFFBF6]/80 text-[#2C1E15] dark:bg-[#F4B37D]/25 dark:text-[#F4B37D]"
                                       }`}
                                     >
                                       {squad.subject}
                                     </span>
                                     <span
                                       className={`font-mono text-[10px] font-semibold ${
-                                        isDark
-                                          ? "text-slate-300"
-                                          : "text-[#263042]/75 dark:text-[#98A4B7]"
+                                        isTwilight
+                                          ? "text-[#D7D9F2]/80"
+                                          : "text-[#2C1E15]/75 dark:text-[#C2AE9D]"
                                       }`}
                                     >
                                       {squad.invite_code}
@@ -399,9 +399,9 @@ export function DashboardClient({
                                   </h3>
                                   <p
                                     className={`mt-0.5 line-clamp-1 text-xs ${
-                                      isDark
-                                        ? "text-slate-300"
-                                        : "text-[#263042]/80 dark:text-[#98A4B7]"
+                                      isTwilight
+                                        ? "text-[#D7D9F2]"
+                                        : "text-[#2C1E15]/80 dark:text-[#D8C5B4]"
                                     }`}
                                   >
                                     {squad.description ||
@@ -411,9 +411,9 @@ export function DashboardClient({
 
                                 <span
                                   className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[11px] font-extrabold uppercase shadow-2xs ${
-                                    isDark
-                                      ? "bg-white text-[#263042] dark:border dark:border-white/20 dark:bg-transparent dark:text-[#ECE9E2]"
-                                      : "bg-white text-[#263042] dark:bg-[#99C2EC] dark:text-[#080B10]"
+                                    isTwilight
+                                      ? "bg-white/15 text-[#F7EDE2]"
+                                      : "bg-[#FFFBF6] text-[#2C1E15] dark:bg-[#F4B37D] dark:text-[#1B120C]"
                                   }`}
                                 >
                                   {String(idx + 1).padStart(2, "0")}
@@ -423,16 +423,16 @@ export function DashboardClient({
                               <div className="mt-3.5 flex items-center gap-3">
                                 <div
                                   className={`h-1.5 flex-1 overflow-hidden rounded-full ${
-                                    isDark
+                                    isTwilight
                                       ? "bg-white/20"
-                                      : "bg-white/55 dark:bg-white/15"
+                                      : "bg-[#FFFBF6]/60 dark:bg-white/15"
                                   }`}
                                 >
                                   <div
                                     className={`h-full w-2/3 rounded-full ${
-                                      isDark
-                                        ? "bg-[#A5BDD6] dark:bg-[#99C2EC]"
-                                        : "bg-[#263042] dark:bg-[#99C2EC]"
+                                      isTwilight
+                                        ? "bg-[#7A7FB8]"
+                                        : "bg-[#2C1E15] dark:bg-[#F4B37D]"
                                     }`}
                                   />
                                 </div>
@@ -457,40 +457,40 @@ export function DashboardClient({
                   </span>
 
                   {nextExam ? (
-                    <div className="mt-4 space-y-2.5 text-xs text-[#263042] dark:text-[#ECE9E2]">
+                    <div className="mt-4 space-y-2.5 text-xs text-[#2C1E15] dark:text-[#F7EDE2]">
                       <div className="flex items-center gap-2.5">
-                        <Clock className="h-4 w-4 text-[#5F6D80] dark:text-[#99C2EC]" />
+                        <Clock className="h-4 w-4 text-[#C97F49] dark:text-[#F4B37D]" />
                         <span className="font-semibold">{nextExam.name}</span>
                       </div>
                       <div className="flex items-center gap-2.5">
-                        <Calendar className="h-4 w-4 text-[#5F6D80] dark:text-[#99C2EC]" />
+                        <Calendar className="h-4 w-4 text-[#C97F49] dark:text-[#F4B37D]" />
                         <span className="font-semibold">
                           {nextExam.exam_date}
                         </span>
                       </div>
                       <div className="flex items-center gap-2.5">
-                        <BookOpen className="h-4 w-4 text-[#5F6D80] dark:text-[#99C2EC]" />
-                        <span className="text-[#5F6D80] dark:text-[#98A4B7]">
+                        <BookOpen className="h-4 w-4 text-[#5B609A] dark:text-[#7A7FB8]" />
+                        <span className="text-[#786252] dark:text-[#C2AE9D]">
                           {nextExam.subject}
                         </span>
                       </div>
 
                       <Link
                         href={`/squads/${nextExam.id}`}
-                        className="mt-3 block w-full rounded-full border border-[#8DA8C4] bg-[#A5BDD6] py-2 text-center text-[11px] font-extrabold uppercase tracking-wider text-[#263042] transition hover:bg-[#95B0CD] dark:border-[#99C2EC] dark:bg-[#99C2EC] dark:text-[#080B10] dark:hover:bg-[#B2D3F4]"
+                        className="mt-3 block w-full rounded-full border border-[#D49664] bg-[#F4B37D] py-2 text-center text-[11px] font-extrabold uppercase tracking-wider text-[#2C1E15] transition hover:bg-[#EAA36A] dark:text-[#1B120C]"
                       >
                         DETAILS
                       </Link>
                     </div>
                   ) : (
-                    <div className="mt-3 text-xs text-[#5F6D80] dark:text-[#98A4B7]">
+                    <div className="mt-3 text-xs text-[#786252] dark:text-[#C2AE9D]">
                       <p>
                         No upcoming exam dates set. Add an exam date in a squad
                         to pin it here.
                       </p>
                       <Link
                         href="/squads/new"
-                        className="mt-3 block w-full rounded-full border border-[#8DA8C4] bg-[#A5BDD6] py-2 text-center text-[11px] font-extrabold uppercase tracking-wider text-[#263042] dark:border-[#99C2EC] dark:bg-[#99C2EC] dark:text-[#080B10]"
+                        className="mt-3 block w-full rounded-full border border-[#D49664] bg-[#F4B37D] py-2 text-center text-[11px] font-extrabold uppercase tracking-wider text-[#2C1E15]"
                       >
                         SCHEDULE EXAM
                       </Link>
@@ -500,14 +500,14 @@ export function DashboardClient({
 
                 <div className="card-surface p-5">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#263042] dark:text-base dark:text-[#ECE9E2]">
+                    <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#2C1E15] dark:text-base dark:text-[#F7EDE2]">
                       MY LEARNING
                     </h2>
-                    <Activity className="h-4 w-4 text-[#5F6D80] dark:text-[#99C2EC]" />
+                    <Activity className="h-4 w-4 text-[#C97F49] dark:text-[#F4B37D]" />
                   </div>
 
                   {activities.length === 0 ? (
-                    <p className="mt-3 text-xs text-[#5F6D80] dark:text-[#98A4B7]">
+                    <p className="mt-3 text-xs text-[#786252] dark:text-[#C2AE9D]">
                       Squad uploads, assessments, and approved resolution notes
                       will appear here.
                     </p>
@@ -519,10 +519,10 @@ export function DashboardClient({
                           className="flex items-center justify-between gap-3"
                         >
                           <div className="min-w-0">
-                            <p className="truncate text-xs font-extrabold uppercase text-[#263042] dark:text-[#ECE9E2]">
+                            <p className="truncate text-xs font-extrabold uppercase text-[#2C1E15] dark:text-[#F7EDE2]">
                               {squadNameMap.get(act.squad_id) ?? "SQUAD"}
                             </p>
-                            <p className="line-clamp-1 text-[11px] text-[#5F6D80] dark:text-[#98A4B7]">
+                            <p className="line-clamp-1 text-[11px] text-[#786252] dark:text-[#C2AE9D]">
                               {act.summary}
                             </p>
                           </div>
@@ -538,8 +538,8 @@ export function DashboardClient({
                 </div>
 
                 <div className="card-charcoal p-5">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#A5BDD6] dark:text-[#99C2EC]">
-                    ACTIVITY ON THE PLATFORM
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#F4B37D]">
+                    AI AUTO • STUDY CADENCE
                   </p>
                   <div className="mt-3 flex items-end justify-between gap-4">
                     <div>
@@ -547,15 +547,15 @@ export function DashboardClient({
                         {initialSquads.length}{" "}
                         {initialSquads.length === 1 ? "SQUAD" : "SQUADS"}
                       </p>
-                      <p className="mt-1 text-[11px] text-slate-300 dark:text-[#98A4B7]">
+                      <p className="mt-1 text-[11px] text-[#D7D9F2]">
                         {activities.length} logged study events across your
                         groups
                       </p>
                     </div>
                     <div className="flex items-end gap-2">
-                      <span className="h-6 w-2.5 rounded-full bg-[#A5BDD6] dark:bg-[#99C2EC]" />
-                      <span className="h-11 w-2.5 rounded-full bg-white" />
-                      <span className="h-8 w-2.5 rounded-full bg-[#A5BDD6] dark:bg-[#99C2EC]" />
+                      <span className="h-6 w-2.5 rounded-full bg-[#F4B37D]" />
+                      <span className="h-11 w-2.5 rounded-full bg-[#F7EDE2]" />
+                      <span className="h-8 w-2.5 rounded-full bg-[#7A7FB8]" />
                     </div>
                   </div>
                 </div>
