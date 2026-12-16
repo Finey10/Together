@@ -47,7 +47,7 @@ export async function POST(request: Request) {
         id: uid,
         display_name: parsed.displayName,
         avatar_url: null,
-        peer_explainer_opt_in: true,
+        peer_explainer_opt_in: false,
         created_at: now,
       });
 

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { AuthorizationError } from "@/lib/auth/squad-auth";
+import { ProposalServiceError } from "@/services/proposals/proposal-service";
 import { RoundServiceError } from "@/services/assessments/round-service";
 import { AIProviderError } from "@/ai/providers/types";
 
@@ -8,7 +9,7 @@ export function handleApiError(err: unknown) {
   if (err instanceof AuthorizationError) {
     return NextResponse.json({ error: err.message }, { status: err.status });
   }
-  if (err instanceof RoundServiceError) {
+  if (err instanceof RoundServiceError || err instanceof ProposalServiceError) {
     return NextResponse.json({ error: err.message }, { status: err.status });
   }
   if (err instanceof AIProviderError) {
@@ -36,7 +37,9 @@ export function handleApiError(err: unknown) {
     );
   }
 
-  const message =
-    err instanceof Error ? err.message : "An unexpected error occurred.";
-  return NextResponse.json({ error: message }, { status: 500 });
+  console.error("Unexpected API error", err);
+  return NextResponse.json(
+    { error: "An unexpected error occurred." },
+    { status: 500 }
+  );
 }

@@ -5,11 +5,12 @@ import {
   isStageAcceptingSubmissions,
   isStageRevealed,
 } from "@/services/faultline/state-machine";
-import { aggregateTopicStatus } from "@/services/faultline/topic-status";
+import { aggregateTopicStatus, toTopicEvidence } from "@/services/faultline/topic-status";
 import { recordStudyActivity } from "@/services/squads/squad-service";
 import type {
   ClientQuestion,
   ConfidenceLevel,
+  EvidenceStrength,
   FaultLineClassification,
   OptionId,
   QuestionOption,
@@ -74,6 +75,10 @@ export async function startAssessmentRound(params: {
       "Question not found for this squad and topic.",
       404
     );
+  }
+
+  if (questionData.verification_status === "needs_review") {
+    throw new RoundServiceError("This question needs review before use.", 409);
   }
 
   if (questionData.verification_status === "rejected") {
@@ -172,16 +177,23 @@ export async function submitRoundAnswer(params: {
   };
 }
 
+export const REVEAL_LOCK_MINUTES = 5;
+
 export async function transitionRoundState(params: {
   roundId: string;
   squadId: string;
   userId: string;
+  ownerId: string;
   targetState: RoundState;
 }) {
   const db = getAdminDb();
   const roundRef = db.collection("quiz_rounds").doc(params.roundId);
 
-  const updatedRound = await db.runTransaction(async (tx) => {
+  const stage: QuestionStage | null =
+    params.targetState === "revealed" ? "original" :
+    params.targetState === "twin_revealed" ? "twin" : null;
+
+  const { updatedRound, classification } = await db.runTransaction(async (tx) => {
     const roundSnap = await tx.get(roundRef);
     const round = roundSnap.data();
 
@@ -189,7 +201,18 @@ export async function transitionRoundState(params: {
       throw new RoundServiceError("Assessment round not found.", 404);
     }
 
+    if (params.userId !== round.created_by && params.userId !== params.ownerId) {
+      throw new RoundServiceError(
+        "Only the round creator or squad owner can change the round state.",
+        403
+      );
+    }
+
     const currentState = round.state as RoundState;
+    // An authorized retry after a committed reveal must not log or write twice.
+    if (stage && currentState === params.targetState) {
+      return { updatedRound: { id: roundSnap.id, ...round }, classification: null };
+    }
     if (!canTransitionRoundState(currentState, params.targetState)) {
       throw new RoundServiceError(
         `Invalid state transition from "${currentState}" to "${params.targetState}".`,
@@ -214,46 +237,41 @@ export async function transitionRoundState(params: {
     ) {
       updatePayload.locked_at = now;
     }
-    if (
-      params.targetState === "revealed" ||
-      params.targetState === "twin_revealed"
-    ) {
-      updatePayload.revealed_at = now;
+    const updatedRound = { id: roundSnap.id, ...round, ...updatePayload };
+    if (!stage) {
+      tx.update(roundRef, updatePayload);
+      return { updatedRound, classification: null };
     }
 
-    tx.update(roundRef, updatePayload);
-    return { id: roundSnap.id, ...round, ...updatePayload } as Record<
-      string,
-      unknown
-    >;
-  });
+    const subsSnap = await tx.get(
+      db.collection("submissions")
+        .where("round_id", "==", params.roundId)
+        .where("question_stage", "==", stage)
+    );
+    const lockedAt = Date.parse(round.locked_at);
+    if (!(Date.now() - lockedAt >= REVEAL_LOCK_MINUTES * 60_000)) {
+      const members = await tx.get(
+        db.collection("squad_members").where("squad_id", "==", params.squadId)
+      );
+      const submitted = new Set(subsSnap.docs.map((d) => d.data().user_id));
+      if (members.empty || members.docs.some((d) => !submitted.has(d.data().user_id))) {
+        throw new RoundServiceError(
+          `Wait until every squad member has submitted or the round has been locked for ${REVEAL_LOCK_MINUTES} minutes.`,
+          409
+        );
+      }
+    }
 
-  // On reveal, compute FaultLine deterministic classification and persist anonymous aggregate
-  if (
-    params.targetState === "revealed" ||
-    params.targetState === "twin_revealed"
-  ) {
-    const stage: QuestionStage =
-      params.targetState === "twin_revealed" ? "twin" : "original";
-    const questionId =
-      stage === "twin"
-        ? (updatedRound.twin_question_id as string)
-        : (updatedRound.original_question_id as string);
-
-    const keySnap = await db.collection("question_keys").doc(questionId).get();
-    const keyRow = keySnap.data();
-    if (!keySnap.exists || !keyRow) {
+    const questionId = stage === "twin" ? round.twin_question_id : round.original_question_id;
+    const keyRow = questionId
+      ? (await tx.get(db.collection("question_keys").doc(questionId))).data()
+      : undefined;
+    if (!keyRow?.correct_option_id) {
       throw new RoundServiceError(
         "Protected answer key missing for this question.",
         500
       );
     }
-
-    const subsSnap = await db
-      .collection("submissions")
-      .where("round_id", "==", params.roundId)
-      .where("question_stage", "==", stage)
-      .get();
 
     const mappedSubmissions: SubmissionRecord[] = subsSnap.docs.map((doc) => {
       const s = doc.data();
@@ -269,24 +287,13 @@ export async function transitionRoundState(params: {
       keyRow.correct_option_id as OptionId
     );
 
-    const now = new Date().toISOString();
-    const aggRef = db
-      .collection("round_aggregates")
-      .doc(`${params.roundId}_${stage}`);
-    await aggRef.set({
-      id: aggRef.id,
-      round_id: params.roundId,
-      squad_id: params.squadId,
-      question_stage: stage,
-      option_counts: result.optionCounts,
-      confidence_counts: result.confidenceCounts,
-      valid_submission_count: result.validSubmissionCount,
-      classification: result.classification,
-      correct_option_id: keyRow.correct_option_id,
-      dominant_misconception_option: result.dominantMisconceptionOption,
-      recommended_activity: result.recommendedActivity,
-      created_at: now,
-    });
+    const stageId = `${params.roundId}_${stage}`;
+    const aggRef = db.collection("round_aggregates").doc(stageId);
+    const assessmentRef = db.collection("topic_assessments").doc(stageId);
+    const topicRef = db.collection("topics").doc(round.topic_id);
+    const history = await tx.get(
+      db.collection("topic_assessments").where("topic_id", "==", round.topic_id)
+    );
 
     const provisionalStatus =
       result.classification === "insufficient_evidence"
@@ -297,51 +304,63 @@ export async function transitionRoundState(params: {
         ? "fragile"
         : "weak";
 
-    await db.collection("topic_assessments").add({
+    const assessment = {
       squad_id: params.squadId,
-      topic_id: updatedRound.topic_id,
+      topic_id: round.topic_id,
+      question_id: questionId,
+      valid_submission_count: result.validSubmissionCount,
       round_id: params.roundId,
       question_stage: stage,
       accuracy: Number(result.accuracy.toFixed(4)),
       classification: result.classification,
       status: provisionalStatus,
       created_at: now,
+    };
+
+    // Transaction reads do not include pending writes. Count this stage exactly once.
+    const evidence = history.docs
+      .filter((doc) => doc.id !== stageId)
+      .map((doc) => doc.data());
+    evidence.push(assessment);
+    const topicSummary = aggregateTopicStatus(evidence.map(toTopicEvidence));
+
+    tx.update(roundRef, { ...updatePayload, revealed_at: now });
+    tx.set(aggRef, {
+      id: aggRef.id,
+      round_id: params.roundId,
+      squad_id: params.squadId,
+      question_stage: stage,
+      option_counts: result.optionCounts,
+      confidence_counts: result.confidenceCounts,
+      valid_submission_count: result.validSubmissionCount,
+      evidence_strength: result.validSubmissionCount < 3 ? "limited" : topicSummary.evidenceStrength,
+      classification: result.classification,
+      correct_option_id: keyRow.correct_option_id,
+      dominant_misconception_option: result.dominantMisconceptionOption,
+      recommended_activity: result.recommendedActivity,
+      created_at: now,
     });
 
-    const topicAssessSnap = await db
-      .collection("topic_assessments")
-      .where("topic_id", "==", updatedRound.topic_id)
-      .get();
+    tx.set(assessmentRef, assessment);
+    tx.update(topicRef, {
+      status: topicSummary.status,
+      post_discussion_improved: topicSummary.postDiscussionImproved,
+    });
+    return {
+      updatedRound: { ...updatedRound, revealed_at: now },
+      classification: result.classification,
+    };
+  });
 
-    const topicSummary = aggregateTopicStatus(
-      topicAssessSnap.docs.map((d) => {
-        const a = d.data();
-        return {
-          roundId: a.round_id as string,
-          questionStage: a.question_stage as QuestionStage,
-          classification: a.classification as FaultLineClassification,
-          accuracy: Number(a.accuracy),
-          createdAt: a.created_at as string,
-        };
-      })
-    );
-
-    await db
-      .collection("topics")
-      .doc(updatedRound.topic_id as string)
-      .update({
-        status: topicSummary.status,
-        post_discussion_improved: topicSummary.postDiscussionImproved,
-      });
-
+  if (classification) {
     await recordStudyActivity({
       squadId: params.squadId,
       userId: params.userId,
       activityType: "round_revealed",
-      summary: `Revealed ${stage} stage — FaultLine classification: ${result.classification.replaceAll("_", " ")}`,
+      summary: `Revealed ${stage} stage — FaultLine classification: ${classification.replaceAll("_", " ")}`,
       metadata: {
         roundId: params.roundId,
-        classification: result.classification,
+        classification,
       },
     });
   }
@@ -459,6 +478,7 @@ export async function getRoundClientPayload(params: {
           option_counts: Record<OptionId, number>;
           confidence_counts: Record<ConfidenceLevel, number>;
           valid_submission_count: number;
+          evidence_strength?: EvidenceStrength;
           classification: FaultLineClassification;
           correct_option_id: OptionId;
           dominant_misconception_option: OptionId | null;
@@ -486,6 +506,7 @@ export async function getRoundClientPayload(params: {
           option_counts: Record<OptionId, number>;
           confidence_counts: Record<ConfidenceLevel, number>;
           valid_submission_count: number;
+          evidence_strength?: EvidenceStrength;
           classification: FaultLineClassification;
           correct_option_id: OptionId;
           dominant_misconception_option: OptionId | null;

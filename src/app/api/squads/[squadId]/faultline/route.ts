@@ -3,14 +3,13 @@ import { requireApiSquadMember } from "@/lib/auth/squad-auth";
 import { getAdminDb } from "@/lib/firebase/admin";
 import {
   aggregateTopicStatus,
+  toTopicEvidence,
   findSuggestedPeerExplainers,
 } from "@/services/faultline/topic-status";
 import { handleApiError } from "@/lib/api/http";
 import type {
   ConfidenceLevel,
-  FaultLineClassification,
   PeerEvidenceRecord,
-  QuestionStage,
 } from "@/types/domain";
 
 const REVEALED_STATES = new Set([
@@ -85,7 +84,7 @@ export async function GET(
             (prof?.display_name as string | undefined) ??
             (m.data().display_name as string | undefined) ??
             "Student",
-          optIn: (prof?.peer_explainer_opt_in as boolean | undefined) ?? true,
+          optIn: prof?.peer_explainer_opt_in === true,
         });
       })
     );
@@ -115,13 +114,7 @@ export async function GET(
     const topicSummaries = topics.map((topic) => {
       const topicAssessments = assessments
         .filter((a) => a.topic_id === topic.id)
-        .map((a) => ({
-          roundId: a.round_id as string,
-          questionStage: a.question_stage as QuestionStage,
-          classification: a.classification as FaultLineClassification,
-          accuracy: Number(a.accuracy),
-          createdAt: a.created_at as string,
-        }));
+        .map(toTopicEvidence);
 
       const summary = aggregateTopicStatus(topicAssessments);
 

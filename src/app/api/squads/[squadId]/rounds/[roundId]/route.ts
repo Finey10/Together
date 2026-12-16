@@ -33,7 +33,7 @@ export async function PATCH(
 ) {
   try {
     const { squadId, roundId } = await context.params;
-    const { user } = await requireApiSquadMember(squadId);
+    const { user, squad } = await requireApiSquadMember(squadId);
     const body = await request.json();
     const parsed = TransitionRoundSchema.parse(body);
 
@@ -41,6 +41,7 @@ export async function PATCH(
       roundId,
       squadId,
       userId: user.id,
+      ownerId: squad.owner_id,
       targetState: parsed.targetState,
     });
 

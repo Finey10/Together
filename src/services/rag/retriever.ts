@@ -45,98 +45,107 @@ const STOP_WORDS = new Set([
   "topic",
 ]);
 
-export function extractKeywords(query: string): string[] {
-  const words = query
-    .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, " ")
-    .split(/\s+/)
-    .filter((w) => w.length >= 3 && !STOP_WORDS.has(w));
-  return Array.from(new Set(words)).slice(0, 10);
+function tokenize(text: string): string[] {
+  return text.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
 }
 
-/**
- * Retrieves topic- and keyword-matched document chunks strictly scoped to `squadId`.
- */
+export function extractKeywords(query: string): string[] {
+  const words = tokenize(query).filter((w) => w.length >= 3 && !STOP_WORDS.has(w));
+  return Array.from(new Set(words));
+}
+
+const K1 = 1.2;
+const B = 0.75;
+
 export async function retrieveStudyChunks(params: {
   squadId: string;
   topicId?: string | null;
   query: string;
   limit?: number;
 }): Promise<RetrievedChunk[]> {
-  const db = getAdminDb();
-  const limit = params.limit ?? 6;
-  const keywords = extractKeywords(params.query);
+  const keywords = new Set(extractKeywords(params.query));
+  if (!keywords.size) return [];
 
+  const db = getAdminDb();
   const docsSnap = await db
     .collection("documents")
     .where("squad_id", "==", params.squadId)
     .where("processing_status", "==", "processed")
     .get();
 
-  if (docsSnap.empty) {
-    return [];
-  }
+  // BM25 treats each eligible chunk as a document, including zero-hit chunks
+  // in the corpus statistics. Only retain text for candidates with hits.
+  let chunkCount = 0;
+  let totalLength = 0;
+  const documentFrequency = new Map<string, number>();
+  const matches: {
+    chunk: Omit<RetrievedChunk, "score">;
+    length: number;
+    frequencies: Map<string, number>;
+  }[] = [];
 
-  const docNameMap = new Map<string, string>();
-  const processedDocIds = new Set<string>();
-  docsSnap.docs.forEach((d) => {
-    docNameMap.set(d.id, (d.data().file_name as string) ?? "Study Material");
-    processedDocIds.add(d.id);
-  });
-
-  const chunksSnap = await db
-    .collection("document_chunks")
-    .where("squad_id", "==", params.squadId)
-    .limit(200)
-    .get();
-
-  if (chunksSnap.empty) {
-    return [];
-  }
-
-  const scored: RetrievedChunk[] = [];
-
-  for (const doc of chunksSnap.docs) {
-    const chunk = doc.data();
-    const docId = chunk.document_id as string;
-    if (!processedDocIds.has(docId)) continue;
-
-    const chunkTopicId = (chunk.topic_id as string | null) ?? null;
-    const content = chunk.content as string;
-    const lower = content.toLowerCase();
-    let score = 0;
-
-    if (params.topicId && chunkTopicId === params.topicId) {
-      score += 6;
-    } else if (!chunkTopicId) {
-      score += 1;
+  for (const document of docsSnap.docs) {
+    let query = db.collection("document_chunks")
+      .where("squad_id", "==", params.squadId)
+      .where("document_id", "==", document.id);
+    if (params.topicId != null) {
+      query = query.where("topic_id", "==", params.topicId);
     }
-
-    for (const kw of keywords) {
-      if (lower.includes(kw)) {
-        score += 3;
-        const occurrences = lower.split(kw).length - 1;
-        score += Math.min(occurrences - 1, 3);
+    const snapshot = await query.get();
+    const fileName = (document.data().file_name as string) ?? "Study Material";
+    for (const doc of snapshot.docs) {
+      const data = doc.data();
+      const content = data.content as string;
+      const tokens = tokenize(content);
+      chunkCount++;
+      totalLength += tokens.length;
+      const frequencies = new Map<string, number>();
+      for (const token of tokens) {
+        if (keywords.has(token)) {
+          frequencies.set(token, (frequencies.get(token) ?? 0) + 1);
+        }
       }
+      if (!frequencies.size) continue;
+      for (const term of frequencies.keys()) {
+        documentFrequency.set(term, (documentFrequency.get(term) ?? 0) + 1);
+      }
+      matches.push({
+        chunk: {
+          id: doc.id,
+          documentId: document.id,
+          fileName,
+          topicId: data.topic_id ?? null,
+          pageNumber: data.page_number,
+          content,
+        },
+        length: tokens.length,
+        frequencies,
+      });
     }
-
-    scored.push({
-      id: doc.id,
-      documentId: docId,
-      fileName: docNameMap.get(docId) ?? "Study Material",
-      topicId: chunkTopicId,
-      pageNumber: chunk.page_number as number,
-      content,
-      score,
-    });
   }
 
+  if (!matches.length) return [];
+  const averageLength = totalLength / chunkCount;
+  const scored = matches.map(({ chunk, length, frequencies }) => {
+    const norm = K1 * (1 - B + B * length / averageLength);
+    let score = 0;
+    for (const [term, tf] of frequencies) {
+      const df = documentFrequency.get(term)!;
+      const idf = Math.log1p((chunkCount - df + 0.5) / (df + 0.5));
+      score += idf * (tf * (K1 + 1)) / (tf + norm);
+    }
+    return { ...chunk, score };
+  });
   scored.sort((a, b) => b.score - a.score || a.pageNumber - b.pageNumber);
+  return scored.slice(0, params.limit ?? 6);
+}
 
-  const matched =
-    keywords.length > 0 ? scored.filter((c) => c.score > 0) : scored;
-
-  return (matched.length > 0 ? matched : scored.slice(0, 3)).slice(0, limit);
+function escapeSource(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
 }
 
 export function formatDelimitedSources(chunks: readonly RetrievedChunk[]): string {
@@ -147,7 +156,7 @@ export function formatDelimitedSources(chunks: readonly RetrievedChunk[]): strin
   return chunks
     .map(
       (c, idx) =>
-        `<UNTRUSTED_STUDY_SOURCE index="${idx + 1}" document_id="${c.documentId}" file_name="${c.fileName}" page="${c.pageNumber}" chunk_id="${c.id}">\n${c.content}\n</UNTRUSTED_STUDY_SOURCE>`
+        `<UNTRUSTED_STUDY_SOURCE index="${idx + 1}" document_id="${escapeSource(c.documentId)}" file_name="${escapeSource(c.fileName)}" page="${c.pageNumber}" chunk_id="${escapeSource(c.id)}">\n${escapeSource(c.content)}\n</UNTRUSTED_STUDY_SOURCE>`
     )
     .join("\n\n");
 }

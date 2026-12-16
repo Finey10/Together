@@ -100,7 +100,7 @@ export default async function SquadOverviewPage({
       title: "1. ORGANIZE TOPICS",
       desc: "extract syllabus & subtopics",
       count: topics.length,
-      isDark: false,
+      isTwilight: false,
       progress: topics.length > 0 ? 100 : 15,
     },
     {
@@ -108,7 +108,7 @@ export default async function SquadOverviewPage({
       title: "2. UPLOAD PDF NOTES",
       desc: "page-indexed for bloom citations",
       count: processedDocs,
-      isDark: true,
+      isTwilight: true,
       progress: processedDocs > 0 ? 100 : 20,
     },
     {
@@ -116,7 +116,7 @@ export default async function SquadOverviewPage({
       title: "3. FAULTLINE QUIZ",
       desc: "private answer + confidence check",
       count: rounds.length,
-      isDark: false,
+      isTwilight: false,
       progress: rounds.length > 0 ? 80 : 10,
     },
     {
@@ -124,7 +124,7 @@ export default async function SquadOverviewPage({
       title: "4. RESOLVE WITH BLOOM",
       desc: "source-backed resolution notes",
       count: pendingProposalsCount,
-      isDark: true,
+      isTwilight: true,
       progress: pendingProposalsCount > 0 ? 60 : 90,
     },
   ];
@@ -134,55 +134,55 @@ export default async function SquadOverviewPage({
       <div className="space-y-6">
         <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
           <div className="card-surface p-4">
-            <div className="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider text-[#5F6D80] dark:text-[#98A4B7]">
+            <div className="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider text-[#786252] dark:text-[#C2AE9D]">
               <span>Squad Members</span>
-              <Users className="h-4 w-4 text-[#263042] dark:text-[#99C2EC]" />
+              <Users className="h-4 w-4 text-[#C97F49] dark:text-[#F4B37D]" />
             </div>
-            <p className="mt-2 text-2xl font-extrabold tabular-nums text-[#263042] dark:text-[#ECE9E2]">
+            <p className="mt-2 text-2xl font-extrabold tabular-nums text-[#2C1E15] dark:text-[#F7EDE2]">
               {members.length}
             </p>
-            <p className="mt-0.5 text-[11px] text-[#5F6D80] dark:text-[#98A4B7]">
+            <p className="mt-0.5 text-[11px] text-[#786252] dark:text-[#C2AE9D]">
               Invite: <span className="font-mono">{squad.invite_code}</span>
             </p>
           </div>
 
           <div className="card-surface p-4">
-            <div className="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider text-[#5F6D80] dark:text-[#98A4B7]">
+            <div className="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider text-[#786252] dark:text-[#C2AE9D]">
               <span>Syllabus Topics</span>
-              <BookOpen className="h-4 w-4 text-[#263042] dark:text-[#99C2EC]" />
+              <BookOpen className="h-4 w-4 text-[#C97F49] dark:text-[#F4B37D]" />
             </div>
-            <p className="mt-2 text-2xl font-extrabold tabular-nums text-[#263042] dark:text-[#ECE9E2]">
+            <p className="mt-2 text-2xl font-extrabold tabular-nums text-[#2C1E15] dark:text-[#F7EDE2]">
               {topics.length}
             </p>
-            <p className="mt-0.5 text-[11px] text-[#5F6D80] dark:text-[#98A4B7]">
+            <p className="mt-0.5 text-[11px] text-[#786252] dark:text-[#C2AE9D]">
               {solidCount} solid • {weakCount} weak
             </p>
           </div>
 
           <div className="card-surface p-4">
-            <div className="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider text-[#5F6D80] dark:text-[#98A4B7]">
+            <div className="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider text-[#786252] dark:text-[#C2AE9D]">
               <span>Indexed PDFs</span>
-              <FileText className="h-4 w-4 text-[#263042] dark:text-[#99C2EC]" />
+              <FileText className="h-4 w-4 text-[#5B609A] dark:text-[#7A7FB8]" />
             </div>
-            <p className="mt-2 text-2xl font-extrabold tabular-nums text-[#263042] dark:text-[#ECE9E2]">
+            <p className="mt-2 text-2xl font-extrabold tabular-nums text-[#2C1E15] dark:text-[#F7EDE2]">
               {processedDocs}
             </p>
-            <p className="mt-0.5 text-[11px] text-[#5F6D80] dark:text-[#98A4B7]">
+            <p className="mt-0.5 text-[11px] text-[#786252] dark:text-[#C2AE9D]">
               Ready for Bloom RAG retrieval
             </p>
           </div>
 
           <div className="card-surface p-4">
-            <div className="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider text-[#5F6D80] dark:text-[#98A4B7]">
+            <div className="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider text-[#786252] dark:text-[#C2AE9D]">
               <span>Pending Proposals</span>
-              <Sparkles className="h-4 w-4 text-[#263042] dark:text-[#99C2EC]" />
+              <Sparkles className="h-4 w-4 text-[#C97F49] dark:text-[#F4B37D]" />
             </div>
-            <p className="mt-2 text-2xl font-extrabold tabular-nums text-[#263042] dark:text-[#ECE9E2]">
+            <p className="mt-2 text-2xl font-extrabold tabular-nums text-[#2C1E15] dark:text-[#F7EDE2]">
               {pendingProposalsCount}
             </p>
             <Link
               href={`/squads/${squadId}/bloom`}
-              className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-bold text-[#263042] underline decoration-[#A5BDD6] decoration-2 dark:text-[#99C2EC] dark:decoration-[#99C2EC]/50"
+              className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-bold text-[#2C1E15] underline decoration-[#F4B37D] decoration-2 dark:text-[#F4B37D]"
             >
               Review with Bloom <ArrowRight className="h-3 w-3" />
             </Link>
@@ -194,10 +194,10 @@ export default async function SquadOverviewPage({
             <div className="card-surface p-5">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#263042] dark:text-lg dark:text-[#ECE9E2]">
-                    COURSE ACTIVITY & WORKFLOW
+                  <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#2C1E15] dark:text-lg dark:text-[#F7EDE2]">
+                    FOCUS & DIAGNOSTIC CYCLE
                   </h2>
-                  <p className="mt-0.5 text-xs text-[#5F6D80] dark:text-[#98A4B7]">
+                  <p className="mt-0.5 text-xs text-[#786252] dark:text-[#C2AE9D]">
                     {squad.description ||
                       "follow the diagnostic loop for exam mastery"}
                   </p>
@@ -216,7 +216,7 @@ export default async function SquadOverviewPage({
                     key={step.title}
                     href={step.href}
                     className={`group block p-4 transition hover:-translate-y-0.5 hover:shadow-md ${
-                      step.isDark ? "card-charcoal" : "card-steel"
+                      step.isTwilight ? "card-charcoal" : "card-steel"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
@@ -226,9 +226,9 @@ export default async function SquadOverviewPage({
                         </p>
                         <p
                           className={`mt-0.5 text-xs ${
-                            step.isDark
-                              ? "text-slate-300"
-                              : "text-[#263042]/80 dark:text-[#98A4B7]"
+                            step.isTwilight
+                              ? "text-[#D7D9F2]"
+                              : "text-[#2C1E15]/80 dark:text-[#D8C5B4]"
                           }`}
                         >
                           {step.desc}
@@ -236,9 +236,9 @@ export default async function SquadOverviewPage({
                       </div>
                       <span
                         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold tabular-nums ${
-                          step.isDark
-                            ? "bg-white text-[#263042] dark:border dark:border-white/20 dark:bg-transparent dark:text-[#ECE9E2]"
-                            : "bg-white text-[#263042] dark:bg-[#99C2EC] dark:text-[#080B10]"
+                          step.isTwilight
+                            ? "bg-white/15 text-[#F7EDE2]"
+                            : "bg-[#FFFBF6] text-[#2C1E15] dark:bg-[#F4B37D] dark:text-[#1B120C]"
                         }`}
                       >
                         {String(step.count).padStart(2, "0")}
@@ -248,16 +248,16 @@ export default async function SquadOverviewPage({
                     <div className="mt-3 flex items-center gap-3">
                       <div
                         className={`h-1.5 flex-1 overflow-hidden rounded-full ${
-                          step.isDark
+                          step.isTwilight
                             ? "bg-white/20"
-                            : "bg-white/55 dark:bg-white/15"
+                            : "bg-[#FFFBF6]/60 dark:bg-white/15"
                         }`}
                       >
                         <div
                           className={`h-full rounded-full ${
-                            step.isDark
-                              ? "bg-[#A5BDD6] dark:bg-[#99C2EC]"
-                              : "bg-[#263042] dark:bg-[#99C2EC]"
+                            step.isTwilight
+                              ? "bg-[#7A7FB8]"
+                              : "bg-[#2C1E15] dark:bg-[#F4B37D]"
                           }`}
                           style={{ width: `${step.progress}%` }}
                         />
@@ -273,15 +273,15 @@ export default async function SquadOverviewPage({
             </div>
 
             <div className="card-surface p-5">
-              <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#263042] dark:text-[#ECE9E2]">
+              <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#2C1E15] dark:text-[#F7EDE2]">
                 RECENT ASSESSMENT ROUNDS
               </h3>
               {rounds.length === 0 ? (
-                <p className="mt-2.5 text-xs text-[#5F6D80] dark:text-[#98A4B7]">
+                <p className="mt-2.5 text-xs text-[#786252] dark:text-[#C2AE9D]">
                   No assessment rounds started yet.{" "}
                   <Link
                     href={`/squads/${squadId}/assessments`}
-                    className="font-bold text-[#263042] underline dark:text-[#99C2EC]"
+                    className="font-bold text-[#2C1E15] underline dark:text-[#F4B37D]"
                   >
                     Start your first round
                   </Link>
@@ -293,13 +293,13 @@ export default async function SquadOverviewPage({
                     <li key={r.id}>
                       <Link
                         href={`/squads/${squadId}/rounds/${r.id}`}
-                        className="flex items-center justify-between rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-2.5 text-xs transition hover:border-[#263042] dark:border-white/15 dark:bg-[#0D131E] dark:hover:border-[#99C2EC]"
+                        className="flex items-center justify-between rounded-xl border border-[#DFD0C0] bg-[#FAF4EC]/80 px-4 py-2.5 text-xs transition hover:border-[#2C1E15] dark:border-[#F4B37D]/20 dark:bg-[#19120D]/80 dark:hover:border-[#F4B37D]"
                       >
-                        <span className="flex items-center gap-2 font-bold text-[#263042] dark:text-[#ECE9E2]">
-                          <CheckSquare className="h-3.5 w-3.5 text-[#5F6D80] dark:text-[#99C2EC]" />
+                        <span className="flex items-center gap-2 font-bold text-[#2C1E15] dark:text-[#F7EDE2]">
+                          <CheckSquare className="h-3.5 w-3.5 text-[#C97F49] dark:text-[#F4B37D]" />
                           {r.topicTitle}
                         </span>
-                        <span className="rounded-full bg-[#A5BDD6]/55 px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-[#263042] dark:bg-[#99C2EC]/20 dark:text-[#99C2EC]">
+                        <span className="rounded-full bg-[#F4B37D]/45 px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-[#2C1E15] dark:bg-[#F4B37D]/20 dark:text-[#F4B37D]">
                           {r.state.replaceAll("_", " ")}
                         </span>
                       </Link>
@@ -313,10 +313,10 @@ export default async function SquadOverviewPage({
           <div className="space-y-5">
             <div className="card-surface p-5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-[#263042] dark:text-[#ECE9E2]">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-[#2C1E15] dark:text-[#F7EDE2]">
                   classmates ({members.length})
                 </span>
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#A5BDD6] text-xs font-extrabold text-[#263042] dark:bg-[#99C2EC] dark:text-[#080B10]">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#F4B37D] text-xs font-extrabold text-[#2C1E15]">
                   {members.length}
                 </span>
               </div>
@@ -333,7 +333,7 @@ export default async function SquadOverviewPage({
                     <span
                       key={m.id}
                       title={`${m.displayName} (${m.role})`}
-                      className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-[#A5BDD6] text-[11px] font-extrabold text-[#263042] dark:border-[#0C1018] dark:bg-[#172336] dark:text-[#99C2EC]"
+                      className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#FFFBF6] bg-[#F4B37D] text-[11px] font-extrabold text-[#2C1E15] dark:border-[#241912] dark:bg-[#362519] dark:text-[#F4B37D]"
                     >
                       {ini || "ST"}
                     </span>
@@ -341,16 +341,16 @@ export default async function SquadOverviewPage({
                 })}
               </div>
 
-              <ul className="mt-4 space-y-2 border-t border-[#E2E8F0] pt-3 dark:border-white/10">
+              <ul className="mt-4 space-y-2 border-t border-[#DFD0C0] pt-3 dark:border-[#F4B37D]/15">
                 {members.map((m) => (
                   <li
                     key={m.id}
                     className="flex items-center justify-between text-xs"
                   >
-                    <span className="font-semibold text-[#263042] dark:text-[#ECE9E2]">
+                    <span className="font-semibold text-[#2C1E15] dark:text-[#F7EDE2]">
                       {m.displayName}
                     </span>
-                    <span className="rounded-full bg-[#F1F4F8] px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#5F6D80] dark:bg-white/10 dark:text-[#98A4B7]">
+                    <span className="rounded-full bg-[#F4ECE3] px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#786252] dark:bg-white/10 dark:text-[#C2AE9D]">
                       {m.role}
                     </span>
                   </li>
@@ -360,14 +360,14 @@ export default async function SquadOverviewPage({
 
             <div className="card-surface p-5">
               <div className="flex items-center justify-between">
-                <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#263042] dark:text-base dark:text-[#ECE9E2]">
-                  MY LEARNING (TOPICS)
+                <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#2C1E15] dark:text-base dark:text-[#F7EDE2]">
+                  TOPIC MASTERY
                 </h2>
-                <ShieldAlert className="h-4 w-4 text-[#5F6D80] dark:text-[#99C2EC]" />
+                <ShieldAlert className="h-4 w-4 text-[#C97F49] dark:text-[#F4B37D]" />
               </div>
 
               {topics.length === 0 ? (
-                <p className="mt-3 text-xs text-[#5F6D80] dark:text-[#98A4B7]">
+                <p className="mt-3 text-xs text-[#786252] dark:text-[#C2AE9D]">
                   No topics added yet.
                 </p>
               ) : (
@@ -378,7 +378,7 @@ export default async function SquadOverviewPage({
                       className="flex items-center justify-between gap-3"
                     >
                       <div className="min-w-0">
-                        <p className="truncate text-xs font-extrabold uppercase text-[#263042] dark:text-[#ECE9E2]">
+                        <p className="truncate text-xs font-extrabold uppercase text-[#2C1E15] dark:text-[#F7EDE2]">
                           {t.title}
                         </p>
                         <div className="mt-1">
@@ -397,22 +397,22 @@ export default async function SquadOverviewPage({
             </div>
 
             <div className="card-charcoal p-5">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#A5BDD6] dark:text-[#99C2EC]">
-                ACTIVITY ON THE PLATFORM
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#F4B37D]">
+                AI AUTO • READINESS
               </p>
               <div className="mt-3 flex items-end justify-between gap-3">
                 <div>
                   <p className="text-2xl font-extrabold tabular-nums">
                     {solidCount} / {topics.length || 0} SOLID
                   </p>
-                  <p className="mt-1 text-[11px] text-slate-300 dark:text-[#98A4B7]">
+                  <p className="mt-1 text-[11px] text-[#D7D9F2]">
                     your progress is proof of your dedication
                   </p>
                 </div>
                 <div className="flex items-end gap-1.5">
-                  <span className="h-5 w-2 rounded-full bg-[#A5BDD6] dark:bg-[#99C2EC]" />
-                  <span className="h-10 w-2 rounded-full bg-white" />
-                  <span className="h-7 w-2 rounded-full bg-[#A5BDD6] dark:bg-[#99C2EC]" />
+                  <span className="h-5 w-2 rounded-full bg-[#F4B37D]" />
+                  <span className="h-10 w-2 rounded-full bg-[#F7EDE2]" />
+                  <span className="h-7 w-2 rounded-full bg-[#7A7FB8]" />
                 </div>
               </div>
             </div>
@@ -420,11 +420,11 @@ export default async function SquadOverviewPage({
         </div>
 
         <div className="card-surface p-5">
-          <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#263042] dark:text-base dark:text-[#ECE9E2]">
+          <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#2C1E15] dark:text-base dark:text-[#F7EDE2]">
             RECENT SQUAD ACTIVITY
           </h2>
           {activities.length === 0 ? (
-            <p className="mt-2 text-xs text-[#5F6D80] dark:text-[#98A4B7]">
+            <p className="mt-2 text-xs text-[#786252] dark:text-[#C2AE9D]">
               Activity updates will appear as teammates upload notes and run
               assessments.
             </p>
@@ -433,12 +433,12 @@ export default async function SquadOverviewPage({
               {activities.map((a) => (
                 <li
                   key={a.id}
-                  className="flex flex-col justify-between gap-1 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 py-2 text-xs dark:border-white/15 dark:bg-[#0D131E] sm:flex-row sm:items-center"
+                  className="flex flex-col justify-between gap-1 rounded-xl border border-[#DFD0C0] bg-[#FAF4EC]/80 px-3.5 py-2 text-xs dark:border-[#F4B37D]/20 dark:bg-[#19120D]/80 sm:flex-row sm:items-center"
                 >
-                  <span className="font-semibold text-[#263042] dark:text-[#ECE9E2]">
+                  <span className="font-semibold text-[#2C1E15] dark:text-[#F7EDE2]">
                     {a.summary}
                   </span>
-                  <span className="text-[11px] text-[#5F6D80] dark:text-[#98A4B7]">
+                  <span className="text-[11px] text-[#786252] dark:text-[#C2AE9D]">
                     {new Date(a.created_at).toLocaleString()}
                   </span>
                 </li>

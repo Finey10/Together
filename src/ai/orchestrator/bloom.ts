@@ -354,9 +354,11 @@ export async function prepareVerifiedQuestionPair(params: {
   });
 
   if (!research.hasEvidence) {
-    throw new Error(
-      "No processed study material chunks found for this squad/topic. Upload a text-based PDF first or use the Manual Question fallback."
-    );
+    return {
+      verified: false,
+      attempts: 0,
+      failureReason: "Insufficient sources. Upload a relevant PDF tagged to this topic or create a manual question.",
+    };
   }
 
   const MAX_ATTEMPTS = 2;
@@ -376,94 +378,71 @@ export async function prepareVerifiedQuestionPair(params: {
       verifyGeneratedQuestion(pair.twin, research.chunks),
     ]);
 
-    if (origVerify.passed && twinVerify.passed) {
+    const verified = origVerify.passed && twinVerify.passed;
+    const needsReview = origVerify.status === "needs_review" || twinVerify.status === "needs_review";
+    if (verified || needsReview) {
       const now = new Date().toISOString();
-      const twinRef = db.collection("questions").doc();
-      const origRef = db.collection("questions").doc();
-
-      await twinRef.set({
-        id: twinRef.id,
-        squad_id: params.squadId,
-        topic_id: params.topicId,
-        question_text: pair.twin.questionText,
-        options: pair.twin.options.map((o) => ({ id: o.id, text: o.text })),
-        source_document_id: twinVerify.matchedChunk?.documentId ?? null,
-        source_page: pair.twin.sourcePage,
-        source_chunk_id: twinVerify.matchedChunk?.id ?? null,
-        source_quote: pair.twin.sourceQuote,
-        twin_question_id: null,
-        is_twin: true,
-        difficulty: params.difficulty,
-        verification_status: "verified",
-        created_by: params.userId,
-        created_at: now,
-      });
-
-      const twinMisconceptions = Object.fromEntries(
-        pair.twin.options.map((o) => [o.id, o.misconceptionTag])
-      );
-
-      await db
-        .collection("question_keys")
-        .doc(twinRef.id)
-        .set({
-          question_id: twinRef.id,
-          correct_option_id: pair.twin.correctOptionId,
-          explanation: pair.twin.explanation,
-          misconception_metadata: twinMisconceptions,
-          verifier_reasoning: twinVerify.verifierReasoning,
+      const batch = db.batch();
+      // The pool displays the original, so a disputed twin also holds its pair for review.
+      // Retain a disputed question alone if its partner failed citation checks.
+      const saveQuestion = (
+        mcq: typeof pair.original,
+        check: typeof origVerify,
+        isTwin: boolean,
+        twinId: string | null
+      ) => {
+        const ref = db.collection("questions").doc();
+        const question = {
+          id: ref.id,
+          squad_id: params.squadId,
+          topic_id: params.topicId,
+          question_text: mcq.questionText,
+          options: mcq.options.map((o) => ({ id: o.id, text: o.text })),
+          source_document_id: check.matchedChunk?.documentId ?? null,
+          source_page: mcq.sourcePage,
+          source_chunk_id: check.matchedChunk?.id ?? null,
+          source_quote: mcq.sourceQuote,
+          twin_question_id: twinId,
+          is_twin: isTwin,
+          difficulty: params.difficulty,
+          verification_status: needsReview ? "needs_review" : "verified",
+          created_by: params.userId,
+          created_at: now,
+        };
+        batch.set(ref, question);
+        batch.set(db.collection("question_keys").doc(ref.id), {
+          question_id: ref.id,
+          correct_option_id: mcq.correctOptionId,
+          explanation: mcq.explanation,
+          misconception_metadata: Object.fromEntries(
+            mcq.options.map((o) => [o.id, o.misconceptionTag])
+          ),
+          verifier_reasoning: check.verifierReasoning,
           created_at: now,
         });
-
-      const origData = {
-        id: origRef.id,
-        squad_id: params.squadId,
-        topic_id: params.topicId,
-        question_text: pair.original.questionText,
-        options: pair.original.options.map((o) => ({ id: o.id, text: o.text })),
-        source_document_id: origVerify.matchedChunk?.documentId ?? null,
-        source_page: pair.original.sourcePage,
-        source_chunk_id: origVerify.matchedChunk?.id ?? null,
-        source_quote: pair.original.sourceQuote,
-        twin_question_id: twinRef.id,
-        is_twin: false,
-        difficulty: params.difficulty,
-        verification_status: "verified",
-        created_by: params.userId,
-        created_at: now,
+        return question;
       };
-      await origRef.set(origData);
 
-      const origMisconceptions = Object.fromEntries(
-        pair.original.options.map((o) => [o.id, o.misconceptionTag])
-      );
-
-      await db
-        .collection("question_keys")
-        .doc(origRef.id)
-        .set({
-          question_id: origRef.id,
-          correct_option_id: pair.original.correctOptionId,
-          explanation: pair.original.explanation,
-          misconception_metadata: origMisconceptions,
-          verifier_reasoning: origVerify.verifierReasoning,
-          created_at: now,
-        });
+      const twinQuestionId =
+        origVerify.status !== "rejected" && twinVerify.status !== "rejected"
+          ? saveQuestion(pair.twin, twinVerify, true, null).id
+          : null;
+      const originalQuestion = origVerify.status === "rejected"
+        ? saveQuestion(pair.twin, twinVerify, false, null)
+        : saveQuestion(pair.original, origVerify, false, twinQuestionId);
+      await batch.commit();
 
       await recordStudyActivity({
         squadId: params.squadId,
         userId: params.userId,
         activityType: "questions_prepared",
-        summary: `Bloom prepared & verified a question pair for "${String(topic.title)}"`,
-        metadata: { topicId: params.topicId, questionId: origRef.id },
+        summary: needsReview
+          ? `Bloom saved a question for review in "${String(topic.title)}"`
+          : `Bloom prepared & verified a question pair for "${String(topic.title)}"`,
+        metadata: { topicId: params.topicId, questionId: originalQuestion.id },
       });
 
-      return {
-        verified: true,
-        attempts: attempt,
-        originalQuestion: origData,
-        twinQuestionId: twinRef.id,
-      };
+      return { verified, attempts: attempt, originalQuestion, twinQuestionId };
     }
 
     lastFailureReason = [...origVerify.reasons, ...twinVerify.reasons].join(

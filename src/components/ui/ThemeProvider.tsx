@@ -37,12 +37,12 @@ function subscribeTheme(callback: () => void) {
 }
 
 function getThemeSnapshot(): Theme {
-  if (typeof document === "undefined") return "light";
+  if (typeof document === "undefined") return "dark";
   return document.documentElement.classList.contains("dark") ? "dark" : "light";
 }
 
 function getServerThemeSnapshot(): Theme {
-  return "light";
+  return "dark";
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
@@ -90,23 +90,23 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       type="button"
       onClick={toggleTheme}
       suppressHydrationWarning
-      aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
-      title={isDark ? "Switch to light theme" : "Switch to dark theme"}
+      aria-label={isDark ? "Switch to Day theme" : "Switch to Night theme"}
+      title={isDark ? "Switch to Day theme" : "Switch to Night theme"}
       className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[11px] font-bold uppercase tracking-wider transition ${
         isDark
-          ? "border-white/20 bg-[#141C2A] text-[#99C2EC] hover:border-[#99C2EC]/60 hover:bg-[#1B2537]"
-          : "border-[#CBD5E1] bg-white text-[#263042] hover:bg-[#EDF1F6]"
+          ? "border-[#F4B37D]/35 bg-[#2A1E16]/90 text-[#F4B37D] hover:border-[#F4B37D]/70 hover:bg-[#36271D]"
+          : "border-[#DFD0C0] bg-[#FFFBF6] text-[#2C1E15] hover:bg-[#F4B37D]/25"
       } ${className}`}
     >
       {isDark ? (
         <>
-          <Sun className="h-3.5 w-3.5 text-[#99C2EC]" />
-          <span>Light</span>
+          <Sun className="h-3.5 w-3.5 text-[#F4B37D]" />
+          <span>Day</span>
         </>
       ) : (
         <>
-          <Moon className="h-3.5 w-3.5 text-[#263042]" />
-          <span>Dark</span>
+          <Moon className="h-3.5 w-3.5 text-[#3C437A]" />
+          <span>Night</span>
         </>
       )}
     </button>

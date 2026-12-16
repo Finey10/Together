@@ -161,7 +161,7 @@ export function NotesClient({
           <Plus className="h-3.5 w-3.5" />
           DRAFT COLLABORATIVE RESOLUTION NOTE
         </span>
-        <p className="mt-2.5 text-xs text-[#5F6D80] dark:text-[#98A4B7]">
+        <p className="mt-2.5 text-xs text-[#786252] dark:text-[#C2AE9D]">
           Capture the squad’s clarified explanation after FaultLine discussion.
           Notes support editing, version history, and peer approval.
         </p>
@@ -171,7 +171,7 @@ export function NotesClient({
             <select
               value={topicId}
               onChange={(e) => setTopicId(e.target.value)}
-              className="rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-xs text-[#263042] dark:border-white/15 dark:bg-[#0B0F17] dark:text-[#ECE9E2]"
+              className="rounded-xl border border-[#DFD0C0] bg-[#FAF4EC] px-3 py-2 text-xs text-[#2C1E15] focus:border-[#C97F49] focus:outline-none dark:border-[#F4B37D]/25 dark:bg-[#19120D] dark:text-[#F7EDE2] dark:focus:border-[#F4B37D]"
             >
               {topics.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -185,7 +185,7 @@ export function NotesClient({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Note title (e.g., Why Circular Wait vs Hold & Wait differ)"
-              className="rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-xs text-[#263042] dark:border-white/15 dark:bg-[#0B0F17] dark:text-[#ECE9E2]"
+              className="rounded-xl border border-[#DFD0C0] bg-[#FAF4EC] px-3 py-2 text-xs text-[#2C1E15] placeholder:text-[#A18A77] focus:border-[#C97F49] focus:outline-none dark:border-[#F4B37D]/25 dark:bg-[#19120D] dark:text-[#F7EDE2] dark:focus:border-[#F4B37D]"
             />
           </div>
 
@@ -195,13 +195,13 @@ export function NotesClient({
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder="Write the clear, source-backed explanation your squad agreed upon..."
-            className="w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-3 text-sm text-[#263042] dark:border-white/15 dark:bg-[#0B0F17] dark:text-[#ECE9E2]"
+            className="w-full rounded-xl border border-[#DFD0C0] bg-[#FAF4EC] p-3 text-sm text-[#2C1E15] placeholder:text-[#A18A77] focus:border-[#C97F49] focus:outline-none dark:border-[#F4B37D]/25 dark:bg-[#19120D] dark:text-[#F7EDE2] dark:focus:border-[#F4B37D]"
           />
 
           <button
             type="submit"
             disabled={creating || topics.length === 0}
-            className="rounded-full bg-[#263042] px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white transition hover:bg-[#1E2736] disabled:opacity-50 dark:bg-[#99C2EC] dark:text-[#080B10] dark:hover:bg-[#B2D3F4]"
+            className="rounded-full bg-[#2C1E15] px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-[#FAF4EC] transition hover:bg-[#1B120C] disabled:opacity-50 dark:bg-[#F4B37D] dark:text-[#1B120C] dark:hover:bg-[#F7C395]"
           >
             {creating ? "Saving..." : "Save Draft Note"}
           </button>
@@ -210,14 +210,14 @@ export function NotesClient({
 
       <div className="space-y-4">
         <div className="flex items-center gap-2">
-          <FileCheck2 className="h-4.5 w-4.5 text-[#263042] dark:text-[#99C2EC]" />
-          <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#263042] dark:text-base dark:text-[#ECE9E2]">
+          <FileCheck2 className="h-4.5 w-4.5 text-[#2C1E15] dark:text-[#F4B37D]" />
+          <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#2C1E15] dark:text-base dark:text-[#F7EDE2]">
             SQUAD RESOLUTION KNOWLEDGE BASE ({notes.length})
           </h2>
         </div>
 
         {notes.length === 0 ? (
-          <div className="card-surface p-8 text-center text-xs text-[#5F6D80] dark:text-[#98A4B7]">
+          <div className="card-surface p-8 text-center text-xs text-[#786252] dark:text-[#C2AE9D]">
             No resolution notes yet. Draft one above or ask Bloom to propose one
             after revealing a FaultLine round.
           </div>
@@ -228,7 +228,7 @@ export function NotesClient({
 
             return (
               <div key={note.id} className="card-surface p-5">
-                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#CBD5E1] pb-3 dark:border-white/10">
+                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#DFD0C0] pb-3 dark:border-[#F4B37D]/15">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="pill-steel px-2.5 py-0.5 text-[10px] font-extrabold uppercase">
@@ -237,15 +237,15 @@ export function NotesClient({
                       <span
                         className={`rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold uppercase ${
                           note.approval_status === "approved"
-                            ? "border-[#9FD0BF] bg-[#E3F1EC] text-[#1F5E4B] dark:border-[#76E7BE]/30 dark:bg-[#0F2721] dark:text-[#76E7BE]"
+                            ? "border-[#9FD0BF] bg-[#E3F1EC] text-[#1F5E4B] dark:border-[#76E7BE]/35 dark:bg-[#172C24] dark:text-[#76E7BE]"
                             : note.approval_status === "rejected"
-                            ? "border-[#EAB8B8] bg-[#FBEAEA] text-[#9B2C2C] dark:border-[#F87171]/30 dark:bg-[#2A1419] dark:text-[#FCA5A5]"
-                            : "border-[#E6CE93] bg-[#FBF3DF] text-[#8A5A14] dark:border-[#FBBF24]/30 dark:bg-[#271F10] dark:text-[#FCD34D]"
+                            ? "border-[#EAB8B8] bg-[#FBEAEA] text-[#9B2C2C] dark:border-[#F87171]/35 dark:bg-[#361A18] dark:text-[#FCA5A5]"
+                            : "border-[#E8BF90] bg-[#FDF0DF] text-[#8E5322] dark:border-[#F4B37D]/40 dark:bg-[#382616] dark:text-[#F4B37D]"
                         }`}
                       >
                         {note.approval_status}
                       </span>
-                      <span className="text-[11px] text-[#5F6D80] dark:text-[#98A4B7]">
+                      <span className="text-[11px] text-[#786252] dark:text-[#C2AE9D]">
                         v{note.version} • By{" "}
                         {note.author?.display_name ?? "Squad Member"}
                         {note.approver?.display_name
@@ -254,7 +254,7 @@ export function NotesClient({
                       </span>
                     </div>
                     {!isEditing && (
-                      <h3 className="mt-2 text-base font-extrabold uppercase text-[#263042] dark:text-[#ECE9E2]">
+                      <h3 className="mt-2 text-base font-extrabold uppercase text-[#2C1E15] dark:text-[#F7EDE2]">
                         {note.title}
                       </h3>
                     )}
@@ -268,7 +268,7 @@ export function NotesClient({
                         setEditTitle(note.title);
                         setEditContent(note.content);
                       }}
-                      className="inline-flex items-center gap-1 rounded-full border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-1 text-xs font-bold text-[#263042] hover:bg-white dark:border-white/15 dark:bg-[#111826] dark:text-[#ECE9E2] dark:hover:bg-white/10"
+                      className="inline-flex items-center gap-1 rounded-full border border-[#DFD0C0] bg-[#FAF4EC] px-3 py-1 text-xs font-bold text-[#2C1E15] hover:bg-[#FFFBF6] dark:border-[#F4B37D]/25 dark:bg-[#241912] dark:text-[#F7EDE2] dark:hover:bg-[#342317]"
                     >
                       <Edit3 className="h-3.5 w-3.5" /> Edit
                     </button>
@@ -279,7 +279,7 @@ export function NotesClient({
                           historyNoteId === note.id ? null : note.id
                         )
                       }
-                      className="inline-flex items-center gap-1 rounded-full border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-1 text-xs font-bold text-[#263042] hover:bg-white dark:border-white/15 dark:bg-[#111826] dark:text-[#ECE9E2] dark:hover:bg-white/10"
+                      className="inline-flex items-center gap-1 rounded-full border border-[#DFD0C0] bg-[#FAF4EC] px-3 py-1 text-xs font-bold text-[#2C1E15] hover:bg-[#FFFBF6] dark:border-[#F4B37D]/25 dark:bg-[#241912] dark:text-[#F7EDE2] dark:hover:bg-[#342317]"
                     >
                       <History className="h-3.5 w-3.5" /> History (
                       {noteVersions.length})
@@ -288,7 +288,7 @@ export function NotesClient({
                       <button
                         type="button"
                         onClick={() => handleApproval(note.id, "approved")}
-                        className="inline-flex items-center gap-1 rounded-full bg-[#263042] px-3 py-1 text-xs font-bold text-white hover:bg-[#1E2736] dark:bg-[#99C2EC] dark:text-[#080B10]"
+                        className="inline-flex items-center gap-1 rounded-full bg-[#2C1E15] px-3 py-1 text-xs font-bold text-[#FAF4EC] hover:bg-[#1B120C] dark:bg-[#F4B37D] dark:text-[#1B120C] dark:hover:bg-[#F7C395]"
                       >
                         <Check className="h-3.5 w-3.5" /> Approve
                       </button>
@@ -297,7 +297,7 @@ export function NotesClient({
                       <button
                         type="button"
                         onClick={() => handleApproval(note.id, "rejected")}
-                        className="inline-flex items-center gap-1 rounded-full border border-[#EAB8B8] bg-[#FBEAEA] px-3 py-1 text-xs font-bold text-[#9B2C2C] hover:bg-[#F5D6D6] dark:border-[#F87171]/35 dark:bg-[#2A1419] dark:text-[#FCA5A5]"
+                        className="inline-flex items-center gap-1 rounded-full border border-[#EAB8B8] bg-[#FBEAEA] px-3 py-1 text-xs font-bold text-[#9B2C2C] hover:bg-[#F5D6D6] dark:border-[#F87171]/35 dark:bg-[#361A18] dark:text-[#FCA5A5]"
                       >
                         <X className="h-3.5 w-3.5" /> Reject
                       </button>
@@ -311,48 +311,48 @@ export function NotesClient({
                       type="text"
                       value={editTitle}
                       onChange={(e) => setEditTitle(e.target.value)}
-                      className="w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-sm font-bold text-[#263042] dark:border-white/15 dark:bg-[#0B0F17] dark:text-[#ECE9E2]"
+                      className="w-full rounded-xl border border-[#DFD0C0] bg-[#FAF4EC] px-3 py-2 text-sm font-bold text-[#2C1E15] dark:border-[#F4B37D]/25 dark:bg-[#19120D] dark:text-[#F7EDE2]"
                     />
                     <textarea
                       rows={4}
                       value={editContent}
                       onChange={(e) => setEditContent(e.target.value)}
-                      className="w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-3 text-sm text-[#263042] dark:border-white/15 dark:bg-[#0B0F17] dark:text-[#ECE9E2]"
+                      className="w-full rounded-xl border border-[#DFD0C0] bg-[#FAF4EC] p-3 text-sm text-[#2C1E15] dark:border-[#F4B37D]/25 dark:bg-[#19120D] dark:text-[#F7EDE2]"
                     />
                     <div className="flex gap-2">
                       <button
                         type="button"
                         onClick={() => handleSaveEdit(note.id)}
-                        className="rounded-full bg-[#263042] px-4 py-1.5 text-xs font-bold text-white dark:bg-[#99C2EC] dark:text-[#080B10]"
+                        className="rounded-full bg-[#2C1E15] px-4 py-1.5 text-xs font-bold text-[#FAF4EC] hover:bg-[#1B120C] dark:bg-[#F4B37D] dark:text-[#1B120C] dark:hover:bg-[#F7C395]"
                       >
                         Save New Version
                       </button>
                       <button
                         type="button"
                         onClick={() => setEditingNoteId(null)}
-                        className="rounded-full border border-[#CBD5E1] px-4 py-1.5 text-xs font-bold text-[#5F6D80] dark:border-white/15 dark:text-[#98A4B7]"
+                        className="rounded-full border border-[#DFD0C0] px-4 py-1.5 text-xs font-bold text-[#786252] dark:border-[#F4B37D]/25 dark:text-[#C2AE9D]"
                       >
                         Cancel
                       </button>
                     </div>
                   </div>
                 ) : (
-                  <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-[#263042] dark:text-[#ECE9E2]">
+                  <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-[#2C1E15] dark:text-[#F7EDE2]">
                     {note.content}
                   </p>
                 )}
 
                 {Array.isArray(note.source_references) &&
                   note.source_references.length > 0 && (
-                    <div className="mt-4 space-y-1.5 rounded-xl border border-[#8DA8C4] bg-[#DCE7F3]/45 p-3 dark:border-[#99C2EC]/30 dark:bg-[#152033]">
-                      <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase text-[#263042] dark:text-[#99C2EC]">
+                    <div className="mt-4 space-y-1.5 rounded-xl border border-[#D49664] bg-[#F4B37D]/20 p-3 dark:border-[#F4B37D]/35 dark:bg-[#2E2016]">
+                      <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase text-[#2C1E15] dark:text-[#F4B37D]">
                         <BookOpen className="h-3.5 w-3.5" /> Cited Study
                         Sources
                       </p>
                       {note.source_references.map((src, idx) => (
                         <p
                           key={idx}
-                          className="text-xs text-[#263042] dark:text-[#ECE9E2]"
+                          className="text-xs text-[#2C1E15] dark:text-[#F7EDE2]"
                         >
                           <strong>
                             {src.fileName} (Page {src.pageNumber}):
@@ -364,21 +364,21 @@ export function NotesClient({
                   )}
 
                 {historyNoteId === note.id && noteVersions.length > 0 && (
-                  <div className="mt-4 space-y-2 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-3 dark:border-white/15 dark:bg-[#0D131E]">
-                    <p className="text-xs font-extrabold uppercase text-[#263042] dark:text-[#ECE9E2]">
+                  <div className="mt-4 space-y-2 rounded-xl border border-[#DFD0C0] bg-[#FAF4EC] p-3 dark:border-[#F4B37D]/20 dark:bg-[#19120D]">
+                    <p className="text-xs font-extrabold uppercase text-[#2C1E15] dark:text-[#F7EDE2]">
                       Version History
                     </p>
                     {noteVersions.map((ver) => (
                       <div
                         key={ver.id}
-                        className="rounded-xl border border-[#CBD5E1] bg-white p-2.5 text-xs dark:border-white/10 dark:bg-[#111826]"
+                        className="rounded-xl border border-[#DFD0C0] bg-[#FFFBF6] p-2.5 text-xs dark:border-[#F4B37D]/15 dark:bg-[#241912]"
                       >
-                        <p className="font-bold text-[#263042] dark:text-[#99C2EC]">
+                        <p className="font-bold text-[#2C1E15] dark:text-[#F4B37D]">
                           Version {ver.version} • Edited by{" "}
                           {ver.editor?.display_name ?? "Member"} •{" "}
                           {new Date(ver.created_at).toLocaleString()}
                         </p>
-                        <p className="mt-1 whitespace-pre-wrap text-[#5F6D80] dark:text-[#98A4B7]">
+                        <p className="mt-1 whitespace-pre-wrap text-[#786252] dark:text-[#C2AE9D]">
                           {ver.content}
                         </p>
                       </div>

@@ -45,26 +45,26 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className={`flex items-center gap-3 rounded-2xl border-[1.5px] px-4 py-3 text-sm shadow-lg transition-all ${
+            className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm shadow-lg backdrop-blur-md transition-all ${
               toast.variant === "success"
-                ? "border-[#263042] bg-white text-[#263042] dark:border-[#99C2EC]/40 dark:bg-[#111826] dark:text-[#ECE9E2]"
+                ? "border-[#D49664] bg-[#FFFBF6]/95 text-[#2C1E15] dark:border-[#F4B37D]/45 dark:bg-[#241912]/95 dark:text-[#F7EDE2]"
                 : toast.variant === "error"
-                ? "border-[#9B2C2C] bg-[#FBEAEA] text-[#9B2C2C] dark:border-[#F87171]/40 dark:bg-[#2A1419] dark:text-[#FCA5A5]"
-                : "border-[#8DA8C4] bg-white text-[#263042] dark:border-white/15 dark:bg-[#111826] dark:text-[#ECE9E2]"
+                ? "border-[#9B2C2C] bg-[#FBEAEA] text-[#9B2C2C] dark:border-[#F87171]/40 dark:bg-[#361A18] dark:text-[#FCA5A5]"
+                : "border-[#DFD0C0] bg-[#FFFBF6]/95 text-[#2C1E15] dark:border-[#7A7FB8]/45 dark:bg-[#211B24]/95 dark:text-[#F7EDE2]"
             }`}
           >
             {toast.variant === "success" && (
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#A5BDD6] text-[#263042] dark:bg-[#99C2EC] dark:text-[#080B10]">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F4B37D] text-[#2C1E15]">
                 <CheckCircle2 className="h-4 w-4" />
               </span>
             )}
             {toast.variant === "error" && (
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-[#9B2C2C] dark:bg-[#1A0D10] dark:text-[#FCA5A5]">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-[#9B2C2C] dark:bg-[#20100F] dark:text-[#FCA5A5]">
                 <AlertCircle className="h-4 w-4" />
               </span>
             )}
             {toast.variant === "info" && (
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#DCE7F3] text-[#263042] dark:bg-[#1B2638] dark:text-[#99C2EC]">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#E8E7F5] text-[#3C437A] dark:bg-[#3C437A] dark:text-[#F7EDE2]">
                 <Info className="h-4 w-4" />
               </span>
             )}
@@ -75,7 +75,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               type="button"
               onClick={() => dismiss(toast.id)}
               aria-label="Dismiss notification"
-              className="rounded-full p-1 text-[#5F6D80] hover:bg-[#EDF1F6] hover:text-[#263042] dark:text-[#98A4B7] dark:hover:bg-white/10 dark:hover:text-white"
+              className="rounded-full p-1 text-[#786252] hover:bg-[#FAF4EC] hover:text-[#2C1E15] dark:text-[#C2AE9D] dark:hover:bg-white/10 dark:hover:text-white"
             >
               <X className="h-3.5 w-3.5" />
             </button>

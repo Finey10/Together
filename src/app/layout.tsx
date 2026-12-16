@@ -3,6 +3,7 @@ import { Inter, Manrope, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 import { ThemeProvider } from "@/components/ui/ThemeProvider";
+import { GalaxyBackground } from "@/components/ui/GalaxyBackground";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -35,11 +36,16 @@ const themeInitScript = `
 (function() {
   try {
     var t = localStorage.getItem('together-theme');
-    if (t === 'dark') {
+    if (t !== 'light') {
       document.documentElement.classList.add('dark');
       document.documentElement.setAttribute('data-theme', 'dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+      document.documentElement.setAttribute('data-theme', 'light');
     }
-  } catch (e) {}
+  } catch (e) {
+    document.documentElement.classList.add('dark');
+  }
 })();
 `;
 
@@ -57,9 +63,12 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="min-h-screen bg-[#EDF1F6] font-sans text-[#263042] antialiased transition-colors duration-200 selection:bg-[#A5BDD6]/50 selection:text-[#263042] dark:bg-[#080B10] dark:text-[#ECE9E2] dark:selection:bg-[#99C2EC]/30 dark:selection:text-white">
+      <body className="min-h-screen bg-[#FAF4EC] font-sans text-[#2C1E15] antialiased transition-colors duration-200 selection:bg-[#F4B37D]/40 selection:text-[#2C1E15] dark:bg-[#140E09] dark:text-[#F7EDE2] dark:selection:bg-[#F4B37D]/30 dark:selection:text-white">
         <ThemeProvider>
-          <ToastProvider>{children}</ToastProvider>
+          <GalaxyBackground />
+          <div className="relative z-10">
+            <ToastProvider>{children}</ToastProvider>
+          </div>
         </ThemeProvider>
       </body>
     </html>

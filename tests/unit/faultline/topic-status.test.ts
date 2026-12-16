@@ -156,3 +156,45 @@ describe("Topic status aggregation and peer explainer matching", () => {
     expect(suggestions[0]?.summary).toContain("2 of 2");
   });
 });
+
+it("withholds individuals until four submissions on the topic", () => {
+  const records = ["q1", "q2", "q3", "q4"].map(questionId => ({
+    userId: "a", displayName: "A", optIn: true, isCorrect: true,
+    confidence: "high" as const, questionId,
+  }));
+  expect(findSuggestedPeerExplainers("Math", records.slice(0, 3))).toEqual([]);
+  expect(findSuggestedPeerExplainers("Math", records)).toHaveLength(1);
+});
+
+describe("topic evidence strength", () => {
+  function original(questionId: string, validSubmissionCount: number) {
+    return {
+      questionId, validSubmissionCount, roundId: questionId, questionStage: "original" as const,
+      classification: "solid" as const, accuracy: 1, createdAt: "2026-12-16T10:00:00Z",
+    };
+  }
+
+  it("distinguishes unassessed topics and single-question weak results", () => {
+    expect(aggregateTopicStatus([]).evidenceStrength).toBe("none");
+    expect(aggregateTopicStatus([{
+      ...original("q", 30), classification: "shared_blind_spot", accuracy: 0,
+    }])).toMatchObject({ status: "weak", evidenceStrength: "limited" });
+  });
+
+  it("does not inflate strength with repeats, twins, or missing historical counts", () => {
+    const first = original("q1", 10);
+    expect(aggregateTopicStatus([
+      first, { ...first, roundId: "repeat" },
+      { ...original("q2", 10), questionStage: "twin" },
+      { ...original("q3", 10), validSubmissionCount: undefined },
+      { ...original("q4", 10), questionId: undefined },
+    ]).evidenceStrength).toBe("limited");
+  });
+
+  it.each([
+    [[4, 2], "limited"], [[3, 3], "moderate"], [[4, 4, 3], "moderate"], [[4, 4, 4], "strong"],
+  ] as const)("uses submission counts %j across distinct questions for %s evidence", (counts, expected) => {
+    const records = counts.map((count, i) => original(String(i), count));
+    expect(aggregateTopicStatus(records).evidenceStrength).toBe(expected);
+  });
+});

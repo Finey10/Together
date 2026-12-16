@@ -1,3 +1,4 @@
+import { checkRateLimit } from "@/lib/api/rate-limit";
 import { NextResponse } from "next/server";
 import { requireApiSquadMember } from "@/lib/auth/squad-auth";
 import { PrepareQuestionsSchema } from "@/lib/validation/schemas";
@@ -11,6 +12,8 @@ export async function POST(
   try {
     const { squadId } = await context.params;
     const { user } = await requireApiSquadMember(squadId);
+    const limited = checkRateLimit(user.id, "prepareQuestions");
+    if (limited) return limited;
     const body = await request.json();
     const parsed = PrepareQuestionsSchema.parse(body);
 
@@ -26,7 +29,10 @@ export async function POST(
     }
 
     const verifiedCount = results.filter((r) => r.verified).length;
-    if (verifiedCount === 0) {
+    const reviewCount = results.filter(
+      (r) => r.originalQuestion?.verification_status === "needs_review"
+    ).length;
+    if (verifiedCount === 0 && reviewCount === 0) {
       return NextResponse.json(
         {
           error:
@@ -40,6 +46,7 @@ export async function POST(
 
     return NextResponse.json({
       verifiedCount,
+      reviewCount,
       results,
     });
   } catch (err) {

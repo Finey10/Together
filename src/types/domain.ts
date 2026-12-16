@@ -28,7 +28,7 @@ export type TopicStatus =
   | "fragile"
   | "solid";
 
-export type VerificationStatus = "manual" | "pending" | "verified" | "rejected";
+export type VerificationStatus = "manual" | "pending" | "verified" | "needs_review" | "rejected";
 
 export type DocumentProcessingStatus =
   | "pending"
@@ -99,7 +99,11 @@ export interface ClassificationResult {
   recommendedActivity: string;
 }
 
+export type EvidenceStrength = "none" | "limited" | "moderate" | "strong";
+
 export interface TopicAssessmentEvidence {
+  questionId?: string;
+  validSubmissionCount?: number;
   roundId: string;
   questionStage: QuestionStage;
   classification: FaultLineClassification;
@@ -108,6 +112,7 @@ export interface TopicAssessmentEvidence {
 }
 
 export interface TopicStatusSummary {
+  evidenceStrength: EvidenceStrength;
   status: TopicStatus;
   assessedRoundCount: number;
   averageAccuracy: number;
