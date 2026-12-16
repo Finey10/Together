@@ -21,6 +21,7 @@ yarn-error.log*
 
 # Env files
 .env*
+.env.local*
 !.env.example
 
 # Vercel
@@ -33,3 +34,8 @@ next-env.d.ts
 # Office temp lock files
 ~$*
 
+# Firebase service account key files
+*-firebase-adminsdk-*.json
+
+
+together-d41f1-firebase-adminsdk-fbsvc-a7f4aba819
