@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   LayoutDashboard,
@@ -39,6 +39,7 @@ interface SquadShellProps {
     name: string;
     subject: string;
     invite_code: string;
+    owner_id: string;
     exam_date: string | null;
   };
   user: {
@@ -49,6 +50,8 @@ interface SquadShellProps {
 }
 
 export function SquadShell({ squad, user, children }: SquadShellProps) {
+  const router = useRouter();
+  const [rotating, setRotating] = useState(false);
   const pathname = usePathname();
   const { pushToast } = useToast();
   const [copied, setCopied] = useState(false);
@@ -153,6 +156,24 @@ export function SquadShell({ squad, user, children }: SquadShellProps) {
     { label: "Bloom", href: `/squads/${squad.id}/bloom`, icon: Sparkles },
   ];
 
+  const handleRotateInvite = async () => {
+    if (!window.confirm("Replace the invite code? The current code will stop working.")) return;
+    setRotating(true);
+    try {
+      const response = await fetch(`/api/squads/${squad.id}/invite/rotate`, {
+        method: "POST",
+      });
+      if (!response.ok) throw new Error("Rotation failed");
+      setCopied(false);
+      router.refresh();
+      pushToast("New invite code created. It expires in 7 days.", "success");
+    } catch {
+      pushToast("Could not rotate the invite code.", "error");
+    } finally {
+      setRotating(false);
+    }
+  };
+
   const handleCopyInvite = async () => {
     await navigator.clipboard.writeText(squad.invite_code);
     setCopied(true);
@@ -188,7 +209,17 @@ export function SquadShell({ squad, user, children }: SquadShellProps) {
             </h1>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {user.id === squad.owner_id && (
+              <button
+                type="button"
+                disabled={rotating}
+                onClick={handleRotateInvite}
+                className="rounded-xl border border-[#E8EEF2] px-3 py-2 text-xs font-semibold text-[#102A42] hover:bg-[#F7F7FC]"
+              >
+                {rotating ? "Rotating…" : "Rotate code"}
+              </button>
+            )}
             <div className="rounded-xl border border-[#E8EEF2] bg-[#F7F7FC] px-3 py-2 text-xs">
               <span className="text-slate-500">Invite Code: </span>
               <span className="font-mono font-bold text-[#102A42]">

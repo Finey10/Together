@@ -77,7 +77,7 @@ export async function getOptionalServerUser(): Promise<AuthenticatedUser | null>
         id: decoded.uid,
         display_name: displayName,
         avatar_url: decoded.picture ?? null,
-        peer_explainer_opt_in: true,
+        peer_explainer_opt_in: false,
         created_at: new Date().toISOString(),
       });
     }

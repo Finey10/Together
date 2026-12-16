@@ -1,6 +1,12 @@
 import { getAdminDb } from "@/lib/firebase/admin";
 import { recordStudyActivity } from "@/services/squads/squad-service";
 
+export class ProposalServiceError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
+
 export async function resolveActionProposal(params: {
   proposalId: string;
   squadId: string;
@@ -16,11 +22,21 @@ export async function resolveActionProposal(params: {
     const proposal = snap.data();
 
     if (!snap.exists || !proposal || proposal.squad_id !== params.squadId) {
-      throw new Error("Action proposal not found.");
+      throw new ProposalServiceError("Action proposal not found.", 404);
     }
 
     if (proposal.approval_status !== "pending") {
-      throw new Error(`Proposal was already ${proposal.approval_status}.`);
+      throw new ProposalServiceError(
+        `Proposal was already ${proposal.approval_status}.`,
+        409
+      );
+    }
+
+    if (proposal.created_by === params.userId) {
+      throw new ProposalServiceError(
+        "Another squad member must review your proposal.",
+        403
+      );
     }
 
     const now = new Date().toISOString();

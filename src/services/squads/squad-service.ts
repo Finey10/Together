@@ -11,6 +11,29 @@ export function generateInviteCode(): string {
   return code;
 }
 
+const INVITE_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
+
+function newInvite(previous?: string) {
+  let code = generateInviteCode();
+  while (code === previous) code = generateInviteCode();
+  return {
+    invite_code: code,
+    invite_code_expires_at: new Date(Date.now() + INVITE_LIFETIME_MS).toISOString(),
+  };
+}
+
+export async function rotateInviteCode(squadId: string, userId: string) {
+  const db = getAdminDb();
+  const ref = db.collection("squads").doc(squadId);
+  return db.runTransaction(async (tx) => {
+    const squad = (await tx.get(ref)).data();
+    if (squad?.owner_id !== userId) return null;
+    const invite = newInvite(squad.invite_code);
+    tx.update(ref, invite);
+    return invite;
+  });
+}
+
 export async function recordStudyActivity(params: {
   squadId: string;
   userId: string;
@@ -38,7 +61,6 @@ export async function createSquadForUser(params: {
   examDate?: string | null;
 }) {
   const db = getAdminDb();
-  const inviteCode = generateInviteCode();
   const now = new Date().toISOString();
 
   const squadRef = db.collection("squads").doc();
@@ -49,7 +71,7 @@ export async function createSquadForUser(params: {
     description: params.description,
     exam_date: params.examDate ?? null,
     owner_id: params.userId,
-    invite_code: inviteCode,
+    ...newInvite(),
     created_at: now,
   };
 
@@ -87,52 +109,43 @@ export async function joinSquadByInviteCode(params: {
   const db = getAdminDb();
   const normalizedCode = params.inviteCode.trim().toUpperCase();
 
-  const snap = await db
-    .collection("squads")
+  const query = db.collection("squads")
     .where("invite_code", "==", normalizedCode)
-    .limit(1)
-    .get();
+    .limit(1);
 
-  if (snap.empty) {
-    return { error: "Invalid invite code. No matching squad found." as const };
-  }
+  // A concurrent rotation must invalidate the lookup before membership is written.
+  const result = await db.runTransaction(async (tx) => {
+    const squadDoc = (await tx.get(query)).docs[0];
+    if (!squadDoc) return null;
+    const data = squadDoc.data();
+    const expiry = data.invite_code_expires_at;
+    if (typeof expiry !== "string" || !(Date.parse(expiry) > Date.now())) {
+      return null;
+    }
 
-  const squadDoc = snap.docs[0]!;
-  const squad = { id: squadDoc.id, ...squadDoc.data() } as {
-    id: string;
-    name: string;
-    subject: string;
-    description: string;
-    exam_date: string | null;
-    owner_id: string;
-    invite_code: string;
-    created_at: string;
-  };
-
-  const memberRef = db
-    .collection("squad_members")
-    .doc(`${squad.id}_${params.userId}`);
-  const existing = await memberRef.get();
-
-  if (existing.exists) {
-    return { squad, alreadyMember: true as const };
-  }
-
-  await memberRef.set({
-    id: memberRef.id,
-    squad_id: squad.id,
-    user_id: params.userId,
-    display_name: params.displayName,
-    role: "member",
-    joined_at: new Date().toISOString(),
+    const squad = { ...data, id: squadDoc.id, name: data.name as string };
+    const memberRef = db.collection("squad_members").doc(`${squad.id}_${params.userId}`);
+    const existing = await tx.get(memberRef);
+    if (!existing.exists) {
+      tx.set(memberRef, {
+        id: memberRef.id,
+        squad_id: squad.id,
+        user_id: params.userId,
+        display_name: params.displayName,
+        role: "member",
+        joined_at: new Date().toISOString(),
+      });
+    }
+    return { squad, alreadyMember: existing.exists };
   });
 
-  await recordStudyActivity({
-    squadId: squad.id,
-    userId: params.userId,
-    activityType: "member_joined",
-    summary: `${params.displayName} joined "${squad.name}"`,
-  });
-
-  return { squad, alreadyMember: false as const };
+  if (result && !result.alreadyMember) {
+    await recordStudyActivity({
+      squadId: result.squad.id,
+      userId: params.userId,
+      activityType: "member_joined",
+      summary: `${params.displayName} joined "${result.squad.name}"`,
+    });
+  }
+  return result;
 }

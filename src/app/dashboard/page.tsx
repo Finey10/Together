@@ -71,7 +71,7 @@ export default async function DashboardPage() {
 
   const profileSnap = await db.collection("profiles").doc(user.id).get();
   const peerExplainerOptIn =
-    (profileSnap.data()?.peer_explainer_opt_in as boolean | undefined) ?? true;
+    profileSnap.data()?.peer_explainer_opt_in === true;
 
   return (
     <div className="min-h-screen bg-[#F7F7FC]">

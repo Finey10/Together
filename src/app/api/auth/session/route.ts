@@ -38,7 +38,7 @@ export async function POST(request: Request) {
         id: decoded.uid,
         display_name: resolvedName,
         avatar_url: decoded.picture ?? null,
-        peer_explainer_opt_in: true,
+        peer_explainer_opt_in: false,
         created_at: new Date().toISOString(),
       });
     } else if (parsed.displayName) {

@@ -1,3 +1,4 @@
+import { checkRateLimit } from "@/lib/api/rate-limit";
 import { NextResponse } from "next/server";
 import { requireApiSquadMember } from "@/lib/auth/squad-auth";
 import { handleApiError } from "@/lib/api/http";
@@ -10,7 +11,9 @@ export async function POST(
 ) {
   try {
     const { squadId } = await context.params;
-    await requireApiSquadMember(squadId);
+    const { user } = await requireApiSquadMember(squadId);
+    const limited = checkRateLimit(user.id, "extractTopics");
+    if (limited) return limited;
 
     const contentType = request.headers.get("content-type") ?? "";
     let rawText = "";

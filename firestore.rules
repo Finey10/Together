@@ -36,7 +36,10 @@ service cloud.firestore {
         request.resource.data.user_id == request.auth.uid &&
         presenceId == request.resource.data.squad_id + "_" + request.auth.uid &&
         isSquadMember(request.resource.data.squad_id);
-      allow delete: if isSignedIn() && resource.data.user_id == request.auth.uid;
+      allow delete: if isSignedIn() &&
+        resource.data.user_id == request.auth.uid &&
+        presenceId == resource.data.squad_id + "_" + request.auth.uid &&
+        isSquadMember(resource.data.squad_id);
     }
 
     // Topics & topic claims
