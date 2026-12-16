@@ -100,6 +100,10 @@ export function AssessmentsClient({
       if (newQ) {
         setQuestions((prev) => [newQ, ...prev]);
       }
+      if (newQ?.verification_status === "needs_review") {
+        pushToast("Saved for review. The generator and verifier chose different answers.", "info");
+        return;
+      }
       pushToast(
         "Bloom generated & independently verified a question pair (original + twin)!",
         "success"
@@ -477,7 +481,7 @@ export function AssessmentsClient({
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="card-surface p-5">
           <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#263042] dark:text-base dark:text-[#ECE9E2]">
-            VERIFIED & PREPARED QUESTION POOL ({questions.length})
+            Question Pool ({questions.length})
           </h2>
           {questions.length === 0 ? (
             <p className="mt-3 text-xs text-[#5F6D80] dark:text-[#98A4B7]">
@@ -496,20 +500,27 @@ export function AssessmentsClient({
                       <span className="rounded-full border border-[#CBD5E1] bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#263042] dark:border-white/15 dark:bg-white/10 dark:text-[#ECE9E2]">
                         {topicMap.get(q.topic_id) ?? "Topic"}
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded-full border border-[#9FD0BF] bg-[#E3F1EC] px-2.5 py-0.5 text-[11px] font-bold text-[#1F5E4B] dark:border-[#76E7BE]/30 dark:bg-[#0F2721] dark:text-[#76E7BE]">
-                        <ShieldCheck className="h-3 w-3" />
-                        {q.verification_status}
-                      </span>
-                      {q.twin_question_id && (
-                        <span className="pill-steel px-2.5 py-0.5 text-[10px] font-extrabold uppercase">
-                          + Twin Ready
+                      {q.verification_status === "needs_review" ? (
+                        <span className="rounded-full border border-[#E6CE93] bg-[#FBF3DF] px-2.5 py-0.5 text-[11px] font-bold text-[#8A5A14] dark:border-[#FBBF24]/30 dark:bg-[#271F10] dark:text-[#FCD34D]">
+                          Needs review
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#9FD0BF] bg-[#E3F1EC] px-2.5 py-0.5 text-[11px] font-bold text-[#1F5E4B] dark:border-[#76E7BE]/30 dark:bg-[#0F2721] dark:text-[#76E7BE]">
+                          <ShieldCheck className="h-3 w-3" />
+                          {q.verification_status}
                         </span>
                       )}
+                      {q.twin_question_id &&
+                        q.verification_status !== "needs_review" && (
+                          <span className="pill-steel px-2.5 py-0.5 text-[10px] font-extrabold uppercase">
+                            + Twin Ready
+                          </span>
+                        )}
                     </div>
 
                     <button
                       type="button"
-                      disabled={startingRoundId === q.id}
+                      disabled={startingRoundId === q.id || q.verification_status === "needs_review"}
                       onClick={() => handleStartRound(q)}
                       className="inline-flex items-center gap-1.5 rounded-full bg-[#263042] px-4 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-white transition hover:bg-[#1E2736] disabled:opacity-50 dark:bg-[#99C2EC] dark:text-[#080B10] dark:hover:bg-[#B2D3F4]"
                     >

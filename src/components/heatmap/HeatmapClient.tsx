@@ -14,17 +14,12 @@ import {
 } from "recharts";
 import { TopicStatusBadge } from "@/components/ui/StatusBadges";
 import { ProgressRing } from "@/components/ui/ProgressRing";
-import type { TopicStatus } from "@/types/domain";
+import type { TopicStatus, TopicStatusSummary } from "@/types/domain";
 
-interface HeatmapTopic {
+interface HeatmapTopic extends TopicStatusSummary {
   id: string;
   title: string;
   description: string;
-  status: TopicStatus;
-  assessedRoundCount: number;
-  averageAccuracy: number;
-  postDiscussionImproved: boolean;
-  reason: string;
 }
 
 const TILE_COLORS: Record<TopicStatus, string> = {
@@ -199,7 +194,15 @@ export function HeatmapClient({
                   </div>
                 )}
 
-                <p className="mt-2.5 text-xs leading-relaxed text-[#5F6D80] dark:text-[#98A4B7]">
+                <p className="mt-2.5 text-xs font-semibold text-[#263042] dark:text-[#ECE9E2]">
+                  {topic.evidenceStrength === "none" && "No evidence yet"}
+                  {topic.evidenceStrength === "limited" &&
+                    "Limited evidence. Treat this result as provisional until two distinct questions have at least three submissions each."}
+                  {topic.evidenceStrength === "moderate" && "Moderate evidence"}
+                  {topic.evidenceStrength === "strong" && "Strong evidence"}
+                </p>
+
+                <p className="mt-1.5 text-xs leading-relaxed text-[#5F6D80] dark:text-[#98A4B7]">
                   {topic.reason}
                 </p>
               </div>

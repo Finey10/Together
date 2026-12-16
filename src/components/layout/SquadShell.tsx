@@ -28,6 +28,7 @@ interface SquadShellProps {
     name: string;
     subject: string;
     invite_code: string;
+    owner_id: string;
     exam_date: string | null;
   };
   user: {
@@ -38,6 +39,7 @@ interface SquadShellProps {
 }
 
 export function SquadShell({ squad, user, children }: SquadShellProps) {
+  const [rotating, setRotating] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
   const { pushToast } = useToast();
@@ -106,6 +108,24 @@ export function SquadShell({ squad, user, children }: SquadShellProps) {
     },
     { label: "Bloom", href: `/squads/${squad.id}/bloom`, icon: Sparkles },
   ];
+
+  const handleRotateInvite = async () => {
+    if (!window.confirm("Replace the invite code? The current code will stop working.")) return;
+    setRotating(true);
+    try {
+      const response = await fetch(`/api/squads/${squad.id}/invite/rotate`, {
+        method: "POST",
+      });
+      if (!response.ok) throw new Error("Rotation failed");
+      setCopied(false);
+      router.refresh();
+      pushToast("New invite code created. It expires in 7 days.", "success");
+    } catch {
+      pushToast("Could not rotate the invite code.", "error");
+    } finally {
+      setRotating(false);
+    }
+  };
 
   const handleCopyInvite = async () => {
     await navigator.clipboard.writeText(squad.invite_code);
@@ -222,6 +242,17 @@ export function SquadShell({ squad, user, children }: SquadShellProps) {
 
                 <div className="flex flex-wrap items-center gap-3">
                   <ThemeToggle />
+
+                  {user.id === squad.owner_id && (
+                    <button
+                      type="button"
+                      disabled={rotating}
+                      onClick={handleRotateInvite}
+                      className="rounded-full border border-[#CBD5E1] bg-white px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wide text-[#263042] transition hover:bg-[#EDF1F6] disabled:opacity-50 dark:border-white/15 dark:bg-[#111826] dark:text-[#ECE9E2] dark:hover:bg-white/10"
+                    >
+                      {rotating ? "Rotating…" : "Rotate code"}
+                    </button>
+                  )}
 
                   <div className="flex items-center gap-2 rounded-full border border-[#CBD5E1] bg-white p-1 pl-3.5 dark:border-white/15 dark:bg-[#111826]">
                     <span className="text-[11px] text-[#5F6D80] dark:text-[#98A4B7]">

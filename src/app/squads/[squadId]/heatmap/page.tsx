@@ -2,12 +2,7 @@ import { requirePageSquadMember } from "@/lib/auth/squad-auth";
 import { getAdminDb } from "@/lib/firebase/admin";
 import { SquadShell } from "@/components/layout/SquadShell";
 import { HeatmapClient } from "@/components/heatmap/HeatmapClient";
-import { aggregateTopicStatus } from "@/services/faultline/topic-status";
-import type {
-  FaultLineClassification,
-  QuestionStage,
-  TopicStatus,
-} from "@/types/domain";
+import { aggregateTopicStatus, toTopicEvidence } from "@/services/faultline/topic-status";
 
 export default async function HeatmapPage({
   params,
@@ -30,24 +25,14 @@ export default async function HeatmapPage({
       const t = d.data();
       const topicAssessments = assessments
         .filter((a) => a.topic_id === d.id)
-        .map((a) => ({
-          roundId: a.round_id as string,
-          questionStage: a.question_stage as QuestionStage,
-          classification: a.classification as FaultLineClassification,
-          accuracy: Number(a.accuracy),
-          createdAt: a.created_at as string,
-        }));
+        .map(toTopicEvidence);
 
       const summary = aggregateTopicStatus(topicAssessments);
       return {
         id: d.id,
         title: t.title as string,
         description: (t.description as string) ?? "",
-        status: (summary.status ?? t.status) as TopicStatus,
-        assessedRoundCount: summary.assessedRoundCount,
-        averageAccuracy: summary.averageAccuracy,
-        postDiscussionImproved: summary.postDiscussionImproved,
-        reason: summary.reason,
+        ...summary,
         sort_order: (t.sort_order as number) ?? 0,
       };
     })

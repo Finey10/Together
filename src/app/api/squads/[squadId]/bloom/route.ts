@@ -1,3 +1,4 @@
+import { checkRateLimit } from "@/lib/api/rate-limit";
 import { NextResponse } from "next/server";
 import { requireApiSquadMember } from "@/lib/auth/squad-auth";
 import { getAdminDb } from "@/lib/firebase/admin";
@@ -11,7 +12,9 @@ export async function GET(
 ) {
   try {
     const { squadId } = await context.params;
-    await requireApiSquadMember(squadId);
+    const { user } = await requireApiSquadMember(squadId);
+    const limited = checkRateLimit(user.id, "bloomHistory");
+    if (limited) return limited;
     const db = getAdminDb();
 
     const [intSnap, propSnap] = await Promise.all([
@@ -56,6 +59,8 @@ export async function POST(
   try {
     const { squadId } = await context.params;
     const { user, squad } = await requireApiSquadMember(squadId);
+    const limited = checkRateLimit(user.id, "bloom");
+    if (limited) return limited;
     const body = await request.json();
     const parsed = BloomRequestSchema.parse(body);
 

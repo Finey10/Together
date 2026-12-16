@@ -1,10 +1,37 @@
 import type {
+  EvidenceStrength,
   PeerEvidenceRecord,
   PeerExplainerSuggestion,
   TopicAssessmentEvidence,
   TopicStatus,
   TopicStatusSummary,
 } from "@/types/domain";
+
+export function toTopicEvidence(data: Record<string, unknown>): TopicAssessmentEvidence {
+  return {
+    roundId: data.round_id as string,
+    questionId: data.question_id as string | undefined,
+    validSubmissionCount: data.valid_submission_count as number | undefined,
+    questionStage: data.question_stage as TopicAssessmentEvidence["questionStage"],
+    classification: data.classification as TopicAssessmentEvidence["classification"],
+    accuracy: Number(data.accuracy),
+    createdAt: data.created_at as string,
+  };
+}
+
+// Repeats, twins and legacy records without counts cannot establish broader coverage.
+function evidenceForTopic(originals: readonly TopicAssessmentEvidence[]): EvidenceStrength {
+  const supported = new Set<string>();
+  const wellSupported = new Set<string>();
+  for (const { questionId, validSubmissionCount = 0 } of originals) {
+    if (!questionId) continue;
+    if (validSubmissionCount >= 3) supported.add(questionId);
+    if (validSubmissionCount >= 4) wellSupported.add(questionId);
+  }
+  if (wellSupported.size >= 3) return "strong";
+  if (supported.size >= 2) return "moderate";
+  return "limited";
+}
 
 /**
  * Deterministic multi-round topic status aggregation.
@@ -27,6 +54,7 @@ export function aggregateTopicStatus(
   if (assessments.length === 0) {
     return {
       status: "unassessed",
+      evidenceStrength: "none",
       assessedRoundCount: 0,
       averageAccuracy: 0,
       postDiscussionImproved: false,
@@ -45,6 +73,8 @@ export function aggregateTopicStatus(
   const validOriginals = originalRounds.filter(
     (a) => a.classification !== "insufficient_evidence"
   );
+
+  const evidenceStrength = evidenceForTopic(validOriginals);
 
   // Check post-discussion improvement on twin rounds compared to paired original round
   let postDiscussionImproved = false;
@@ -68,6 +98,7 @@ export function aggregateTopicStatus(
   if (validOriginals.length === 0) {
     return {
       status: "insufficient_evidence",
+      evidenceStrength,
       assessedRoundCount: originalRounds.length,
       averageAccuracy: 0,
       postDiscussionImproved,
@@ -90,6 +121,7 @@ export function aggregateTopicStatus(
     ) {
       return {
         status: "weak",
+        evidenceStrength,
         assessedRoundCount: 1,
         averageAccuracy: avgAccuracy,
         postDiscussionImproved,
@@ -99,6 +131,7 @@ export function aggregateTopicStatus(
     }
     return {
       status: "insufficient_evidence",
+      evidenceStrength,
       assessedRoundCount: 1,
       averageAccuracy: avgAccuracy,
       postDiscussionImproved,
@@ -136,6 +169,7 @@ export function aggregateTopicStatus(
 
   return {
     status,
+    evidenceStrength,
     assessedRoundCount: validOriginals.length,
     averageAccuracy: avgAccuracy,
     postDiscussionImproved,
@@ -147,6 +181,7 @@ export function aggregateTopicStatus(
  * Peer gap-matching without public rankings or weak-student labeling.
  *
  * Requirements:
+ * - At least 4 revealed submissions for the topic
  * - Student opted in (`optIn === true`)
  * - Evidence across at least 2 distinct questions on this topic
  * - Correct answers with Medium or High confidence on at least 2 distinct questions
@@ -155,6 +190,8 @@ export function findSuggestedPeerExplainers(
   topicTitle: string,
   records: readonly PeerEvidenceRecord[]
 ): PeerExplainerSuggestion[] {
+  if (records.length < 4) return [];
+
   const byUser = new Map<
     string,
     {

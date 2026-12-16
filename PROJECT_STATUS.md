@@ -37,3 +37,18 @@ npm run lint
 npm test
 npm run build
 ```
+
+### Firestore rules tests
+
+Use Node.js 24.12+ and Java 21+ on your PATH. Run these commands from the project root:
+
+```bash
+npm ci
+npm run test:rules
+```
+
+The separate rules suite starts the Firestore emulator on 127.0.0.1:8085 using
+`firebase.test.json` and the demo project `demo-together`. It loads `firestore.rules`,
+seeds test data, runs the access checks, and stops the emulator. The first run
+downloads the emulator. No Firebase login or production credentials are needed.
+Expected permission denials can appear in the test output.
