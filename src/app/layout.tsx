@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { Inter, Manrope, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/components/ui/ToastProvider";
@@ -58,12 +59,12 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} ${manrope.variable} ${cormorant.variable}`}
+      className={`dark ${inter.variable} ${manrope.variable} ${cormorant.variable}`}
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-      </head>
       <body className="min-h-screen bg-[#FAF4EC] font-sans text-[#2C1E15] antialiased transition-colors duration-200 selection:bg-[#F4B37D]/40 selection:text-[#2C1E15] dark:bg-[#140E09] dark:text-[#F7EDE2] dark:selection:bg-[#F4B37D]/30 dark:selection:text-white">
+        <Script id="together-theme-init" strategy="beforeInteractive">
+          {themeInitScript}
+        </Script>
         <ThemeProvider>
           <GalaxyBackground />
           <div className="relative z-10">
