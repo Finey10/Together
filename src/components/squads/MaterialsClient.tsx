@@ -110,14 +110,14 @@ export function MaterialsClient({
   return (
     <div className="space-y-6">
       <div className="card-surface p-5">
-        <div className="flex items-center gap-2">
-          <Upload className="h-4 w-4 text-[#6D4AFF]" />
-          <h2 className="text-base font-bold text-[#102A42]">
-            Upload Study Material (Text-Based PDF)
-          </h2>
-        </div>
-        <p className="mt-1 text-xs text-[#163B57]">
-          Files are stored in a private squad bucket, extracted page-by-page, and indexed for Bloom RAG citations. Scanned/image-only PDFs are rejected cleanly.
+        <span className="pill-steel inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider">
+          <Upload className="h-3.5 w-3.5" />
+          UPLOAD STUDY MATERIAL (TEXT-BASED PDF)
+        </span>
+        <p className="mt-2.5 text-xs leading-relaxed text-[#5F6D80] dark:text-[#98A4B7]">
+          Files are stored in a private squad bucket, extracted page-by-page,
+          and indexed for Bloom RAG citations. Scanned/image-only PDFs are
+          rejected cleanly.
         </p>
 
         <form
@@ -128,13 +128,13 @@ export function MaterialsClient({
             type="file"
             accept=".pdf,application/pdf"
             onChange={(e) => setSelectedFile(e.target.files?.[0] ?? null)}
-            className="rounded-xl border border-[#E8EEF2] bg-[#F7F7FC] px-3 py-2 text-xs text-[#102A42] file:mr-3 file:rounded-lg file:border-0 file:bg-[#6D4AFF]/10 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-[#6D4AFF]"
+            className="rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-xs text-[#263042] file:mr-3 file:rounded-full file:border file:border-[#8DA8C4] file:bg-[#A5BDD6] file:px-3 file:py-1 file:text-[11px] file:font-bold file:text-[#263042] dark:border-white/15 dark:bg-[#0B0F17] dark:text-[#ECE9E2] dark:file:border-[#99C2EC] dark:file:bg-[#99C2EC] dark:file:text-[#080B10]"
           />
 
           <select
             value={topicId}
             onChange={(e) => setTopicId(e.target.value)}
-            className="rounded-xl border border-[#E8EEF2] bg-[#F7F7FC] px-3 py-2 text-xs text-[#102A42] focus:border-[#6D4AFF] focus:bg-white focus:outline-none"
+            className="rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-xs text-[#263042] focus:border-[#263042] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#0B0F17] dark:text-[#ECE9E2] dark:focus:border-[#99C2EC]"
           >
             <option value="">All / General Squad Topic</option>
             {topics.map((t) => (
@@ -147,7 +147,7 @@ export function MaterialsClient({
           <button
             type="submit"
             disabled={uploading || !selectedFile}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#6D4AFF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#5B38E8] disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-[#263042] px-5 py-2 text-xs font-extrabold uppercase tracking-wider text-white transition hover:bg-[#1E2736] disabled:opacity-50 dark:bg-[#99C2EC] dark:text-[#080B10] dark:hover:bg-[#B2D3F4]"
           >
             {uploading ? (
               <>
@@ -155,7 +155,8 @@ export function MaterialsClient({
               </>
             ) : (
               <>
-                <Upload className="h-3.5 w-3.5" /> Upload & Index
+                <Upload className="h-3.5 w-3.5 text-[#A5BDD6] dark:text-[#080B10]" />{" "}
+                Upload & Index
               </>
             )}
           </button>
@@ -163,15 +164,16 @@ export function MaterialsClient({
       </div>
 
       <div className="card-surface p-5">
-        <h2 className="text-base font-bold text-[#102A42]">
-          Shared Study Library ({documents.length})
+        <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#263042] dark:text-base dark:text-[#ECE9E2]">
+          SHARED STUDY LIBRARY ({documents.length})
         </h2>
 
         {documents.length === 0 ? (
-          <div className="py-10 text-center text-sm text-[#163B57]">
-            <FileText className="mx-auto h-8 w-8 text-slate-300" />
+          <div className="py-10 text-center text-xs text-[#5F6D80] dark:text-[#98A4B7]">
+            <FileText className="mx-auto h-8 w-8 text-[#A5BDD6] dark:text-[#99C2EC]" />
             <p className="mt-2">
-              No study materials uploaded yet. Upload lecture slides or notes above.
+              No study materials uploaded yet. Upload lecture slides or notes
+              above.
             </p>
           </div>
         ) : (
@@ -179,15 +181,17 @@ export function MaterialsClient({
             {documents.map((doc) => (
               <div
                 key={doc.id}
-                className="flex flex-col justify-between gap-3 rounded-xl border border-[#E8EEF2] bg-[#F7F7FC] p-4 sm:flex-row sm:items-center"
+                className="flex flex-col justify-between gap-3 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-4 dark:border-white/15 dark:bg-[#0D131E] sm:flex-row sm:items-center"
               >
                 <div className="flex items-start gap-3">
-                  <FileText className="mt-0.5 h-5 w-5 shrink-0 text-[#6D4AFF]" />
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#8DA8C4] bg-[#A5BDD6] text-[#263042] dark:border-[#99C2EC]/40 dark:bg-[#162235] dark:text-[#99C2EC]">
+                    <FileText className="h-4.5 w-4.5" />
+                  </span>
                   <div>
-                    <p className="text-sm font-bold text-[#102A42]">
+                    <p className="text-sm font-bold text-[#263042] dark:text-[#ECE9E2]">
                       {doc.file_name}
                     </p>
-                    <p className="mt-0.5 text-xs text-[#163B57]">
+                    <p className="mt-0.5 text-xs text-[#5F6D80] dark:text-[#98A4B7]">
                       {(doc.file_size / 1024).toFixed(1)} KB •{" "}
                       {doc.page_count > 0
                         ? `${doc.page_count} pages`
@@ -198,7 +202,7 @@ export function MaterialsClient({
                         : ""}
                     </p>
                     {doc.error_message && (
-                      <p className="mt-1 text-xs font-medium text-rose-700">
+                      <p className="mt-1 text-xs font-semibold text-[#9B2C2C] dark:text-[#FCA5A5]">
                         {doc.error_message}
                       </p>
                     )}
@@ -207,16 +211,15 @@ export function MaterialsClient({
 
                 <div className="flex items-center gap-2.5">
                   {doc.processing_status === "processed" ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#76E7BE]/30 px-2.5 py-0.5 text-xs font-semibold text-[#102A42]">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-[#299A78]" />{" "}
-                      Processed
+                    <span className="inline-flex items-center gap-1 rounded-full border border-[#9FD0BF] bg-[#E3F1EC] px-2.5 py-0.5 text-[11px] font-bold text-[#1F5E4B] dark:border-[#76E7BE]/30 dark:bg-[#0F2721] dark:text-[#76E7BE]">
+                      <CheckCircle2 className="h-3.5 w-3.5" /> Processed
                     </span>
                   ) : doc.processing_status === "failed" ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-800 border border-rose-200">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-[#EAB8B8] bg-[#FBEAEA] px-2.5 py-0.5 text-[11px] font-bold text-[#9B2C2C] dark:border-[#F87171]/30 dark:bg-[#2A1419] dark:text-[#FCA5A5]">
                       <AlertTriangle className="h-3.5 w-3.5" /> Failed
                     </span>
                   ) : (
-                    <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+                    <span className="rounded-full border border-[#E6CE93] bg-[#FBF3DF] px-2.5 py-0.5 text-[11px] font-bold text-[#8A5A14] dark:border-[#FBBF24]/30 dark:bg-[#271F10] dark:text-[#FCD34D]">
                       {doc.processing_status}
                     </span>
                   )}
@@ -224,7 +227,7 @@ export function MaterialsClient({
                   <button
                     type="button"
                     onClick={() => handleDownload(doc.id)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8EEF2] bg-white px-3 py-1.5 text-xs font-semibold text-[#102A42] hover:bg-slate-50"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#CBD5E1] bg-white px-3.5 py-1.5 text-xs font-bold text-[#263042] transition hover:bg-[#A5BDD6]/35 dark:border-white/20 dark:bg-[#111826] dark:text-[#ECE9E2] dark:hover:bg-white/10"
                   >
                     <Download className="h-3.5 w-3.5" /> Open PDF
                   </button>

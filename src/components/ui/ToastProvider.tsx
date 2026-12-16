@@ -40,36 +40,44 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       {children}
       <div
         aria-live="polite"
-        className="fixed bottom-4 right-4 z-50 flex max-w-sm flex-col gap-2"
+        className="fixed bottom-5 right-5 z-50 flex max-w-sm flex-col gap-2.5"
       >
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className={`flex items-start gap-2.5 rounded-xl border px-4 py-3 text-sm shadow-lg transition-all ${
+            className={`flex items-center gap-3 rounded-2xl border-[1.5px] px-4 py-3 text-sm shadow-lg transition-all ${
               toast.variant === "success"
-                ? "border-[#299A78]/30 bg-white text-[#102A42]"
+                ? "border-[#263042] bg-white text-[#263042] dark:border-[#99C2EC]/40 dark:bg-[#111826] dark:text-[#ECE9E2]"
                 : toast.variant === "error"
-                ? "border-rose-300 bg-rose-50 text-rose-900"
-                : "border-[#E8EEF2] bg-white text-[#102A42]"
+                ? "border-[#9B2C2C] bg-[#FBEAEA] text-[#9B2C2C] dark:border-[#F87171]/40 dark:bg-[#2A1419] dark:text-[#FCA5A5]"
+                : "border-[#8DA8C4] bg-white text-[#263042] dark:border-white/15 dark:bg-[#111826] dark:text-[#ECE9E2]"
             }`}
           >
             {toast.variant === "success" && (
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#299A78]" />
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#A5BDD6] text-[#263042] dark:bg-[#99C2EC] dark:text-[#080B10]">
+                <CheckCircle2 className="h-4 w-4" />
+              </span>
             )}
             {toast.variant === "error" && (
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-[#9B2C2C] dark:bg-[#1A0D10] dark:text-[#FCA5A5]">
+                <AlertCircle className="h-4 w-4" />
+              </span>
             )}
             {toast.variant === "info" && (
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#6D4AFF]" />
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#DCE7F3] text-[#263042] dark:bg-[#1B2638] dark:text-[#99C2EC]">
+                <Info className="h-4 w-4" />
+              </span>
             )}
-            <p className="flex-1 leading-snug">{toast.message}</p>
+            <p className="flex-1 text-xs font-semibold leading-snug">
+              {toast.message}
+            </p>
             <button
               type="button"
               onClick={() => dismiss(toast.id)}
               aria-label="Dismiss notification"
-              className="text-slate-400 hover:text-slate-700"
+              className="rounded-full p-1 text-[#5F6D80] hover:bg-[#EDF1F6] hover:text-[#263042] dark:text-[#98A4B7] dark:hover:bg-white/10 dark:hover:text-white"
             >
-              <X className="h-4 w-4" />
+              <X className="h-3.5 w-3.5" />
             </button>
           </div>
         ))}

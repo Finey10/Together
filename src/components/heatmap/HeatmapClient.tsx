@@ -13,6 +13,7 @@ import {
   Cell,
 } from "recharts";
 import { TopicStatusBadge } from "@/components/ui/StatusBadges";
+import { ProgressRing } from "@/components/ui/ProgressRing";
 import type { TopicStatus } from "@/types/domain";
 
 interface HeatmapTopic {
@@ -27,19 +28,23 @@ interface HeatmapTopic {
 }
 
 const TILE_COLORS: Record<TopicStatus, string> = {
-  unassessed: "border-slate-200 bg-slate-50",
-  insufficient_evidence: "border-sky-200 bg-sky-50/70",
-  weak: "border-rose-300 bg-rose-50",
-  fragile: "border-amber-300 bg-amber-50",
-  solid: "border-[#299A78]/40 bg-[#76E7BE]/20",
+  unassessed:
+    "border-[#CBD5E1] bg-white dark:border-white/15 dark:bg-[#0D131E]",
+  insufficient_evidence:
+    "border-[#8DA8C4] bg-[#DCE7F3]/50 dark:border-[#99C2EC]/35 dark:bg-[#131E30]",
+  weak: "border-[#EAB8B8] bg-[#FBEAEA] dark:border-[#F87171]/35 dark:bg-[#241216]",
+  fragile:
+    "border-[#E6CE93] bg-[#FBF3DF] dark:border-[#FBBF24]/35 dark:bg-[#211A0E]",
+  solid:
+    "border-[#9FD0BF] bg-[#E3F1EC] dark:border-[#76E7BE]/35 dark:bg-[#0D211B]",
 };
 
 const BAR_COLORS: Record<TopicStatus, string> = {
-  unassessed: "#94A3B8",
-  insufficient_evidence: "#0EA5E9",
-  weak: "#E11D48",
-  fragile: "#F59E0B",
-  solid: "#299A78",
+  unassessed: "#8B98AA",
+  insufficient_evidence: "#5D7EA0",
+  weak: "#C53030",
+  fragile: "#C07F1B",
+  solid: "#2C7A62",
 };
 
 export function HeatmapClient({
@@ -85,14 +90,13 @@ export function HeatmapClient({
       <div className="card-surface p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2">
-              <Grid3X3 className="h-5 w-5 text-[#6D4AFF]" />
-              <h2 className="text-base font-bold text-[#102A42]">
-                Collective Knowledge Heatmap
-              </h2>
-            </div>
-            <p className="mt-1 text-xs text-[#163B57]">
-              Unassessed topics are clearly separated from Weak topics. Twin question gains appear as a separate post-discussion indicator.
+            <span className="pill-steel inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider">
+              <Grid3X3 className="h-3.5 w-3.5" />
+              COLLECTIVE KNOWLEDGE HEATMAP
+            </span>
+            <p className="mt-2 text-xs text-[#5F6D80] dark:text-[#98A4B7]">
+              Unassessed topics are clearly separated from Weak topics. Twin
+              question gains appear as a separate post-discussion indicator.
             </p>
           </div>
 
@@ -111,10 +115,10 @@ export function HeatmapClient({
                 key={statusKey}
                 type="button"
                 onClick={() => setFilter(statusKey)}
-                className={`rounded-full border px-3 py-1 text-xs font-semibold capitalize ${
+                className={`rounded-full border px-3 py-1 text-[11px] font-bold uppercase tracking-wide transition ${
                   filter === statusKey
-                    ? "border-[#6D4AFF] bg-[#6D4AFF] text-white"
-                    : "border-[#E8EEF2] bg-[#F7F7FC] text-[#163B57] hover:bg-white"
+                    ? "border-[#263042] bg-[#263042] text-white dark:border-[#99C2EC] dark:bg-[#99C2EC] dark:text-[#080B10]"
+                    : "border-[#CBD5E1] bg-[#F8FAFC] text-[#5F6D80] hover:bg-white hover:text-[#263042] dark:border-white/15 dark:bg-[#0D131E] dark:text-[#98A4B7] dark:hover:bg-white/10 dark:hover:text-[#ECE9E2]"
                 }`}
               >
                 {statusKey === "all"
@@ -125,22 +129,22 @@ export function HeatmapClient({
           </div>
         </div>
 
-        {/* Clear Legend */}
-        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-[#E8EEF2] bg-[#F7F7FC] p-3 text-xs">
-          <span className="font-bold text-[#102A42]">Legend:</span>
+        <div className="mt-4 flex flex-wrap items-center gap-2.5 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-3 text-xs dark:border-white/15 dark:bg-[#0D131E]">
+          <span className="font-extrabold uppercase text-[#263042] dark:text-[#ECE9E2]">
+            Legend:
+          </span>
           <TopicStatusBadge status="solid" />
           <TopicStatusBadge status="fragile" />
           <TopicStatusBadge status="weak" />
           <TopicStatusBadge status="insufficient_evidence" />
           <TopicStatusBadge status="unassessed" />
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#76E7BE]/35 px-2.5 py-0.5 text-xs font-semibold text-[#102A42]">
-            <TrendingUp className="h-3 w-3 text-[#299A78]" /> Post-Discussion
-            Twin Improvement
+          <span className="inline-flex items-center gap-1 rounded-full border border-[#9FD0BF] bg-[#E3F1EC] px-2.5 py-0.5 text-[11px] font-bold text-[#1F5E4B] dark:border-[#76E7BE]/30 dark:bg-[#0F2721] dark:text-[#76E7BE]">
+            <TrendingUp className="h-3 w-3" /> Post-Discussion Twin Improvement
           </span>
         </div>
 
         {topics.length > 0 && (
-          <div className="mt-5 h-44 w-full rounded-xl border border-[#E8EEF2] bg-white p-3">
+          <div className="mt-5 h-44 w-full rounded-xl border border-[#CBD5E1] bg-white p-3 dark:border-white/15 dark:bg-[#080B10]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData}>
                 <XAxis dataKey="label" tick={{ fontSize: 12 }} />
@@ -158,7 +162,7 @@ export function HeatmapClient({
       </div>
 
       {visibleTopics.length === 0 ? (
-        <div className="card-surface p-8 text-center text-sm text-[#163B57]">
+        <div className="card-surface p-8 text-center text-xs text-[#5F6D80] dark:text-[#98A4B7]">
           No topics match this filter yet.
         </div>
       ) : (
@@ -166,34 +170,49 @@ export function HeatmapClient({
           {visibleTopics.map((topic) => (
             <div
               key={topic.id}
-              className={`rounded-2xl border p-5 transition-all ${TILE_COLORS[topic.status]}`}
+              className={`flex flex-col justify-between rounded-2xl border p-5 transition-all ${TILE_COLORS[topic.status]}`}
             >
-              <div className="flex items-start justify-between gap-2">
-                <h3 className="text-base font-bold text-[#102A42]">
-                  {topic.title}
-                </h3>
-                <TopicStatusBadge status={topic.status} />
+              <div>
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-extrabold uppercase text-[#263042] dark:text-[#ECE9E2]">
+                      {topic.title}
+                    </h3>
+                    <div className="mt-1.5">
+                      <TopicStatusBadge status={topic.status} />
+                    </div>
+                  </div>
+                  <ProgressRing
+                    percent={
+                      topic.assessedRoundCount > 0
+                        ? topic.averageAccuracy * 100
+                        : 0
+                    }
+                    size={42}
+                    strokeWidth={4}
+                  />
+                </div>
+
+                {topic.postDiscussionImproved && (
+                  <div className="mt-2.5 inline-flex items-center gap-1 rounded-full border border-[#9FD0BF] bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#1F5E4B] dark:border-[#76E7BE]/30 dark:bg-[#0F2721] dark:text-[#76E7BE]">
+                    <TrendingUp className="h-3 w-3" /> Improved on Twin Check
+                  </div>
+                )}
+
+                <p className="mt-2.5 text-xs leading-relaxed text-[#5F6D80] dark:text-[#98A4B7]">
+                  {topic.reason}
+                </p>
               </div>
 
-              {topic.postDiscussionImproved && (
-                <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#299A78] border border-[#299A78]/30">
-                  <TrendingUp className="h-3 w-3" /> Improved on Twin Check
-                </div>
-              )}
-
-              <p className="mt-2.5 text-xs leading-relaxed text-[#163B57]">
-                {topic.reason}
-              </p>
-
-              <div className="mt-4 flex items-center justify-between border-t border-black/5 pt-3 text-xs">
-                <span className="font-semibold text-[#102A42]">
+              <div className="mt-4 flex items-center justify-between border-t border-black/10 pt-3 text-xs dark:border-white/10">
+                <span className="font-bold text-[#263042] dark:text-[#ECE9E2]">
                   {topic.assessedRoundCount > 0
                     ? `${Math.round(topic.averageAccuracy * 100)}% avg (${topic.assessedRoundCount} rounds)`
                     : "Not yet tested"}
                 </span>
                 <Link
                   href={`/squads/${squadId}/assessments`}
-                  className="inline-flex items-center gap-1 font-semibold text-[#6D4AFF] hover:underline"
+                  className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-[11px] font-extrabold uppercase text-[#263042] shadow-2xs hover:bg-[#263042] hover:text-white dark:bg-[#99C2EC] dark:text-[#080B10] dark:hover:bg-[#B2D3F4]"
                 >
                   Assess <ArrowRight className="h-3 w-3" />
                 </Link>
