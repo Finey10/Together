@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   LayoutDashboard,
+  MessageCircle,
   BookOpen,
   FileText,
   CheckSquare,
@@ -14,24 +15,13 @@ import {
   Sparkles,
   Copy,
   Check,
-  Users,
+  Calendar,
+  LogOut,
+  ArrowLeft,
 } from "lucide-react";
-import {
-  collection,
-  deleteDoc,
-  doc,
-  onSnapshot,
-  query,
-  setDoc,
-  where,
-} from "firebase/firestore";
-import { TopNav } from "@/components/layout/TopNav";
-import {
-  getFirebaseAuth,
-  getFirebaseDb,
-  isFirebaseClientConfigured,
-} from "@/lib/firebase/client";
 import { useToast } from "@/components/ui/ToastProvider";
+import { ThemeToggle } from "@/components/ui/ThemeProvider";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 interface SquadShellProps {
   squad: {
@@ -50,79 +40,44 @@ interface SquadShellProps {
 }
 
 export function SquadShell({ squad, user, children }: SquadShellProps) {
-  const router = useRouter();
   const [rotating, setRotating] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
   const { pushToast } = useToast();
   const [copied, setCopied] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [onlineUsers, setOnlineUsers] = useState<
     Array<{ userId: string; displayName: string }>
   >([]);
 
   useEffect(() => {
-    if (!isFirebaseClientConfigured()) return;
+    let active = true;
 
-    const auth = getFirebaseAuth();
-    const db = getFirebaseDb();
-    const presenceId = `${squad.id}_${user.id}`;
-    const presenceRef = doc(db, "squad_presence", presenceId);
-
-    const writePresence = async () => {
-      if (!auth.currentUser) return;
+    const pingPresence = async () => {
+      if (document.hidden) return;
       try {
-        await setDoc(
-          presenceRef,
-          {
-            squad_id: squad.id,
-            user_id: user.id,
-            display_name: user.displayName,
-            last_seen: Date.now(),
-          },
-          { merge: true }
-        );
+        const res = await fetch(`/api/squads/${squad.id}/presence`, {
+          method: "POST",
+        });
+        if (res.ok && active) {
+          const data = await res.json();
+          setOnlineUsers(data.onlineUsers ?? []);
+        }
       } catch {
-        // Ignore if client auth hasn't hydrated yet
+        // Ignore transient network errors
       }
     };
 
-    void writePresence();
-    const heartbeat = setInterval(() => {
-      void writePresence();
-    }, 25_000);
-
-    const q = query(
-      collection(db, "squad_presence"),
-      where("squad_id", "==", squad.id)
-    );
-    const unsub = onSnapshot(
-      q,
-      (snap) => {
-        const cutoff = Date.now() - 65_000;
-        const active: Array<{ userId: string; displayName: string }> = [];
-        snap.docs.forEach((d) => {
-          const data = d.data();
-          if (Number(data.last_seen ?? 0) >= cutoff) {
-            active.push({
-              userId: data.user_id as string,
-              displayName: data.display_name as string,
-            });
-          }
-        });
-        setOnlineUsers(active);
-      },
-      () => {
-        // Graceful fallback if Firestore client rules/auth aren't active
-      }
-    );
+    void pingPresence();
+    const interval = setInterval(() => {
+      void pingPresence();
+    }, 15_000);
 
     return () => {
-      clearInterval(heartbeat);
-      unsub();
-      if (auth.currentUser) {
-        void deleteDoc(presenceRef).catch(() => undefined);
-      }
+      active = false;
+      clearInterval(interval);
     };
-  }, [squad.id, user.id, user.displayName]);
+  }, [squad.id]);
 
   const navItems = [
     {
@@ -131,6 +86,7 @@ export function SquadShell({ squad, user, children }: SquadShellProps) {
       icon: LayoutDashboard,
       exact: true,
     },
+    { label: "Chat", href: `/squads/${squad.id}/chat`, icon: MessageCircle },
     { label: "Topics", href: `/squads/${squad.id}/topics`, icon: BookOpen },
     {
       label: "Materials",
@@ -181,97 +137,164 @@ export function SquadShell({ squad, user, children }: SquadShellProps) {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    try {
+      await fetch("/api/auth/sign-out", { method: "POST" });
+      router.push("/auth/sign-in");
+      router.refresh();
+    } finally {
+      setSigningOut(false);
+    }
+  };
+
+  const initials = user.displayName
+    .split(" ")
+    .map((n) => n[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+
   return (
-    <div className="min-h-screen bg-[#F7F7FC]">
-      <TopNav userDisplayName={user.displayName} />
+    <div className="min-h-screen bg-[#EDF1F6] px-3 py-4 dark:bg-[#080B10] sm:px-6 sm:py-6">
+      <div className="mx-auto max-w-7xl">
+        <div className="wordly-window overflow-hidden">
+          <div className="grid grid-cols-1 lg:grid-cols-[225px_1fr]">
+            <aside className="rail-sidebar flex flex-col justify-between border-b p-4 lg:min-h-[760px] lg:border-b-0 lg:border-r lg:p-5">
+              <div>
+                <Link
+                  href="/dashboard"
+                  className="mb-5 flex items-center gap-2.5 px-2 text-[#263042] dark:text-[#ECE9E2]"
+                >
+                  <BrandLogo size={36} />
+                  <span className="text-sm font-extrabold uppercase tracking-wider dark:font-editorial dark:text-base">
+                    TOGETHER
+                  </span>
+                </Link>
 
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-        <div className="mb-6 flex flex-col justify-between gap-4 rounded-2xl border border-[#E8EEF2] bg-white p-5 shadow-xs sm:flex-row sm:items-center">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-md bg-[#6D4AFF]/10 px-2.5 py-0.5 text-xs font-semibold text-[#6D4AFF]">
-                {squad.subject}
-              </span>
-              {squad.exam_date && (
-                <span className="rounded-md bg-[#F7F7FC] px-2.5 py-0.5 text-xs font-medium text-[#163B57] border border-[#E8EEF2]">
-                  Exam: {squad.exam_date}
-                </span>
-              )}
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-[#76E7BE]/25 px-2.5 py-0.5 text-xs font-semibold text-[#102A42]">
-                <Users className="h-3.5 w-3.5 text-[#299A78]" />
-                {onlineUsers.length > 0
-                  ? `${onlineUsers.length} online now`
-                  : "Realtime ready"}
-              </span>
-            </div>
-            <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#102A42]">
-              {squad.name}
-            </h1>
-          </div>
+                <Link
+                  href="/dashboard"
+                  className="mb-4 flex items-center gap-2 rounded-xl border border-[#263042]/20 bg-white/45 px-3 py-2 text-[11px] font-bold uppercase tracking-wide text-[#263042] transition hover:bg-white dark:border-white/15 dark:bg-white/5 dark:text-[#ECE9E2] dark:hover:bg-white/10"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  All Squads
+                </Link>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {user.id === squad.owner_id && (
+                <nav className="flex flex-row gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:space-y-1 lg:pb-0">
+                  {navItems.map((item) => {
+                    const Icon = item.icon;
+                    const isActive = item.exact
+                      ? pathname === item.href
+                      : pathname.startsWith(item.href) ||
+                        (item.label === "Assessments" &&
+                          pathname.includes("/rounds/"));
+
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        className={`flex shrink-0 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-xs font-bold transition ${
+                          isActive
+                            ? "bg-white text-[#263042] shadow-xs dark:bg-[#99C2EC] dark:text-[#080B10]"
+                            : "text-[#263042]/80 hover:bg-white/40 hover:text-[#263042] dark:text-[#98A4B7] dark:hover:bg-white/10 dark:hover:text-[#ECE9E2]"
+                        }`}
+                      >
+                        <Icon className="h-4 w-4 shrink-0" />
+                        <span>{item.label.toLowerCase()}</span>
+                      </Link>
+                    );
+                  })}
+                </nav>
+              </div>
+
               <button
                 type="button"
-                disabled={rotating}
-                onClick={handleRotateInvite}
-                className="rounded-xl border border-[#E8EEF2] px-3 py-2 text-xs font-semibold text-[#102A42] hover:bg-[#F7F7FC]"
+                onClick={handleSignOut}
+                disabled={signingOut}
+                className="mt-4 hidden items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-[#263042] shadow-2xs transition hover:bg-[#F1F4F8] disabled:opacity-60 dark:border dark:border-white/15 dark:bg-[#111826] dark:text-[#ECE9E2] dark:hover:bg-white/10 lg:flex"
               >
-                {rotating ? "Rotating…" : "Rotate code"}
+                <LogOut className="h-3.5 w-3.5" />
+                {signingOut ? "Signing out" : "LOG OUT"}
               </button>
-            )}
-            <div className="rounded-xl border border-[#E8EEF2] bg-[#F7F7FC] px-3 py-2 text-xs">
-              <span className="text-slate-500">Invite Code: </span>
-              <span className="font-mono font-bold text-[#102A42]">
-                {squad.invite_code}
-              </span>
+            </aside>
+
+            <div className="min-w-0 bg-[#F8FAFC] p-5 dark:bg-[#0C1018] sm:p-7">
+              <header className="mb-6 flex flex-col justify-between gap-4 border-b border-[#CBD5E1] pb-5 dark:border-white/10 lg:flex-row lg:items-center">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="pill-steel px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider">
+                      {squad.subject}
+                    </span>
+                    {squad.exam_date && (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-[#CBD5E1] bg-white px-3 py-0.5 text-[11px] font-bold text-[#263042] dark:border-white/15 dark:bg-[#111826] dark:text-[#ECE9E2]">
+                        <Calendar className="h-3 w-3 text-[#5F6D80] dark:text-[#99C2EC]" />
+                        {squad.exam_date}
+                      </span>
+                    )}
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#9FD0BF] bg-[#E3F1EC] px-3 py-0.5 text-[11px] font-bold text-[#1F5E4B] dark:border-[#76E7BE]/30 dark:bg-[#0F2721] dark:text-[#76E7BE]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#2C7A62] dark:bg-[#76E7BE]" />
+                      {onlineUsers.length > 0
+                        ? `${onlineUsers.length} online now`
+                        : "1 online now"}
+                    </span>
+                  </div>
+                  <h1 className="mt-2 text-2xl font-extrabold uppercase tracking-tight text-[#263042] dark:font-editorial dark:text-3xl dark:font-semibold dark:text-[#ECE9E2]">
+                    {squad.name}
+                  </h1>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <ThemeToggle />
+                  {user.id === squad.owner_id && (
+                    <button type="button" disabled={rotating} onClick={handleRotateInvite}
+                      className="pill-steel px-3 py-1 text-xs font-bold disabled:opacity-60">
+                      {rotating ? "Rotating…" : "Rotate code"}
+                    </button>
+                  )}
+
+                  <div className="flex items-center gap-2 rounded-full border border-[#CBD5E1] bg-white p-1 pl-3.5 dark:border-white/15 dark:bg-[#111826]">
+                    <span className="text-[11px] text-[#5F6D80] dark:text-[#98A4B7]">
+                      Invite:{" "}
+                      <strong className="font-mono text-[#263042] dark:text-[#ECE9E2]">
+                        {squad.invite_code}
+                      </strong>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleCopyInvite}
+                      className="inline-flex items-center gap-1 rounded-full bg-[#263042] px-3 py-1 text-[11px] font-bold uppercase text-white transition hover:bg-[#1E2736] dark:bg-[#99C2EC] dark:text-[#080B10] dark:hover:bg-[#B2D3F4]"
+                    >
+                      {copied ? (
+                        <>
+                          <Check className="h-3 w-3" /> Copied
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3 w-3" /> Copy
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  <div className="hidden items-center gap-2.5 sm:flex">
+                    <div className="text-right leading-tight">
+                      <p className="text-xs font-bold text-[#263042] dark:text-[#ECE9E2]">
+                        {user.displayName}
+                      </p>
+                      <p className="text-[11px] text-[#5F6D80] dark:text-[#98A4B7]">
+                        student
+                      </p>
+                    </div>
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#263042] bg-[#A5BDD6] text-xs font-extrabold text-[#263042] dark:border-[#99C2EC]/50 dark:bg-[#162235] dark:text-[#99C2EC]">
+                      {initials || "ST"}
+                    </span>
+                  </div>
+                </div>
+              </header>
+
+              <main className="min-w-0">{children}</main>
             </div>
-            <button
-              type="button"
-              onClick={handleCopyInvite}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8EEF2] bg-white px-3 py-2 text-xs font-semibold text-[#102A42] hover:bg-[#F7F7FC]"
-            >
-              {copied ? (
-                <>
-                  <Check className="h-3.5 w-3.5 text-[#299A78]" /> Copied
-                </>
-              ) : (
-                <>
-                  <Copy className="h-3.5 w-3.5" /> Copy
-                </>
-              )}
-            </button>
           </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[230px_1fr]">
-          <aside className="flex flex-row gap-1.5 overflow-x-auto pb-2 lg:flex-col lg:pb-0">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = item.exact
-                ? pathname === item.href
-                : pathname.startsWith(item.href) ||
-                  (item.label === "Assessments" &&
-                    pathname.includes("/rounds/"));
-
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`flex shrink-0 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
-                    isActive
-                      ? "bg-[#6D4AFF] text-white shadow-xs"
-                      : "text-[#163B57] hover:bg-white hover:text-[#102A42]"
-                  }`}
-                >
-                  <Icon className="h-4 w-4 shrink-0" />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
-          </aside>
-
-          <main className="min-w-0">{children}</main>
         </div>
       </div>
     </div>

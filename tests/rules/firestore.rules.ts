@@ -34,6 +34,8 @@ before(async () => {
     batch.set(db.doc("squad_members/s_bob"), bob);
     batch.set(db.doc("squad_presence/s_bob"), bob);
     batch.set(db.doc("squad_presence/s_outsider"), outsider);
+    batch.set(db.doc("squad_messages/m"), { ...alice, text: "hello" });
+    batch.set(db.doc("squad_message_limits/alice"), { sent_at: [] });
     batch.set(db.doc("question_keys/q"), { correct_option_id: "A" });
     batch.set(db.doc("submissions/r_original_alice"), alice);
     batch.set(db.doc("submissions/r_original_bob"), bob);
@@ -97,4 +99,20 @@ test("only members can write their own squad_presence document", async () => {
 test("former members cannot delete their old squad_presence document", async () => {
   const db = env.authenticatedContext("outsider").firestore();
   await assertFails(deleteDoc(doc(db, "squad_presence/s_outsider")));
+});
+
+test("chat messages and rate limits deny all direct client access, including the author", async () => {
+  for (const context of [
+    env.authenticatedContext("alice"), env.authenticatedContext("bob"),
+    env.authenticatedContext("outsider"), env.unauthenticatedContext(),
+  ]) {
+    const db = context.firestore();
+    for (const path of ["squad_messages/m", "squad_message_limits/alice"]) {
+      const ref = doc(db, path);
+      await assertFails(getDoc(ref));
+      await assertFails(setDoc(doc(db, path + "-new"), alice));
+      await assertFails(updateDoc(ref, { deleted: true }));
+      await assertFails(deleteDoc(ref));
+    }
+  }
 });

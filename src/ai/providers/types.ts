@@ -4,6 +4,7 @@ export interface StructuredGenerationParams<T> {
   systemInstruction: string;
   prompt: string;
   schema: z.ZodType<T>;
+  signal?: AbortSignal;
   modelOverride?: string;
   temperature?: number;
 }

@@ -1,6 +1,5 @@
 import { requirePageUser } from "@/lib/auth/squad-auth";
 import { getAdminDb } from "@/lib/firebase/admin";
-import { TopNav } from "@/components/layout/TopNav";
 import { DashboardClient } from "@/components/dashboard/DashboardClient";
 
 export default async function DashboardPage() {
@@ -74,8 +73,7 @@ export default async function DashboardPage() {
     profileSnap.data()?.peer_explainer_opt_in === true;
 
   return (
-    <div className="min-h-screen bg-[#F7F7FC]">
-      <TopNav userDisplayName={user.displayName} />
+    <div className="min-h-screen bg-[#EDF1F6] px-3 py-5 dark:bg-[#080B10] sm:px-6 sm:py-8">
       <DashboardClient
         user={{
           id: user.id,

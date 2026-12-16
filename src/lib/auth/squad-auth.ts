@@ -1,12 +1,10 @@
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { getAdminDb, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
 import {
-  getAdminAuth,
-  getAdminDb,
-  isFirebaseAdminConfigured,
-} from "@/lib/firebase/admin";
-
-const SESSION_COOKIE_NAME = "__session";
+  SESSION_COOKIE_NAME,
+  verifySessionToken,
+} from "@/lib/auth/session";
 
 export interface AuthenticatedUser {
   id: string;
@@ -22,6 +20,8 @@ export interface SquadRecord {
   exam_date: string | null;
   owner_id: string;
   invite_code: string;
+  discord_invite_link: string | null;
+  chat_changed_at: string | null;
   created_at: string;
 }
 
@@ -46,45 +46,33 @@ export async function getOptionalServerUser(): Promise<AuthenticatedUser | null>
 
   try {
     const cookieStore = await cookies();
-    const sessionCookie = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-    const headerStore = await headers();
-    const authHeader = headerStore.get("authorization");
-    const bearerToken = authHeader?.startsWith("Bearer ")
-      ? authHeader.slice(7).trim()
-      : null;
+    const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+    if (!token) return null;
 
-    if (!sessionCookie && !bearerToken) {
-      return null;
-    }
-
-    const adminAuth = getAdminAuth();
-    const decoded = sessionCookie
-      ? await adminAuth.verifySessionCookie(sessionCookie, true)
-      : await adminAuth.verifyIdToken(bearerToken!, true);
+    const session = verifySessionToken(token);
+    if (!session) return null;
 
     const db = getAdminDb();
-    const profileRef = db.collection("profiles").doc(decoded.uid);
-    const profileSnap = await profileRef.get();
-
+    const profileSnap = await db.collection("profiles").doc(session.uid).get();
     const displayName =
       (profileSnap.data()?.display_name as string | undefined) ??
-      decoded.name ??
-      decoded.email?.split("@")[0] ??
+      session.displayName ??
+      session.email.split("@")[0] ??
       "Student";
 
     if (!profileSnap.exists) {
-      await profileRef.set({
-        id: decoded.uid,
+      await db.collection("profiles").doc(session.uid).set({
+        id: session.uid,
         display_name: displayName,
-        avatar_url: decoded.picture ?? null,
+        avatar_url: null,
         peer_explainer_opt_in: false,
         created_at: new Date().toISOString(),
       });
     }
 
     return {
-      id: decoded.uid,
-      email: decoded.email ?? null,
+      id: session.uid,
+      email: session.email,
       displayName,
     };
   } catch {
@@ -137,6 +125,8 @@ export async function requireApiSquadMember(
       exam_date: (squadData.exam_date as string | null) ?? null,
       owner_id: squadData.owner_id as string,
       invite_code: squadData.invite_code as string,
+      discord_invite_link: squadData.discord_invite_link ?? null,
+      chat_changed_at: squadData.chat_changed_at ?? null,
       created_at: squadData.created_at as string,
     },
     role: (memberSnap.data()?.role as "owner" | "member") ?? "member",
@@ -182,6 +172,8 @@ export async function requirePageSquadMember(
       exam_date: (squadData.exam_date as string | null) ?? null,
       owner_id: squadData.owner_id as string,
       invite_code: squadData.invite_code as string,
+      discord_invite_link: squadData.discord_invite_link ?? null,
+      chat_changed_at: squadData.chat_changed_at ?? null,
       created_at: squadData.created_at as string,
     },
     role: (memberSnap.data()?.role as "owner" | "member") ?? "member",

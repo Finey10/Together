@@ -1,27 +1,148 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --color-navy: #102a42;
-  --color-dark-blue: #163b57;
-  --color-violet: #6d4aff;
-  --color-mint: #76e7be;
-  --color-teal: #299a78;
-  --color-bg: #f7f7fc;
-  --color-border: #e8eef2;
+  --color-charcoal: #263042;
+  --color-charcoal-deep: #1e2736;
+  --color-steel: #a5bdd6;
+  --color-steel-light: #dce7f3;
+  --color-steel-dark: #7d9ab8;
+  --color-canvas: #edf1f6;
+  --color-surface: #ffffff;
+  --color-border: #cbd5e1;
+  --color-muted: #5f6d80;
+  --ring-track: #dce5ef;
+  --ring-fill: #263042;
+  --ring-text: #263042;
+}
+
+.dark {
+  --color-charcoal: #ece9e2;
+  --color-charcoal-deep: #0b0f17;
+  --color-steel: #99c2ec;
+  --color-steel-light: #151e2d;
+  --color-steel-dark: #6f99c4;
+  --color-canvas: #080b10;
+  --color-surface: #101622;
+  --color-border: rgba(255, 255, 255, 0.13);
+  --color-muted: #98a4b7;
+  --ring-track: rgba(255, 255, 255, 0.14);
+  --ring-fill: #99c2ec;
+  --ring-text: #ece9e2;
 }
 
 @layer base {
   html,
   body {
-    background-color: #f7f7fc;
-    color: #102a42;
+    background: linear-gradient(145deg, #eef2f7 0%, #e4ebf4 100%);
+    color: #263042;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
+
+  .dark html,
+  html.dark body {
+    background:
+      radial-gradient(circle at 80% 12%, rgba(125, 174, 232, 0.14), transparent 42%),
+      radial-gradient(circle at 12% 78%, rgba(125, 174, 232, 0.08), transparent 45%),
+      #080b10;
+    color: #ece9e2;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-manrope), var(--font-inter), sans-serif;
+  }
+
+  .dark h1,
+  .dark h2 {
+    font-family: var(--font-editorial), var(--font-manrope), serif;
+    letter-spacing: 0.01em;
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-editorial), Georgia, serif;
+}
+
+.wordly-window {
+  background-color: #f8fafc;
+  border: 1.5px solid #263042;
+  border-radius: 1.75rem;
+  box-shadow: 0 14px 36px rgba(38, 48, 66, 0.08);
+}
+
+.dark .wordly-window {
+  background-color: #0c1018;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.rail-sidebar {
+  background-color: #a5bdd6;
+  border-color: #8da8c4;
+}
+
+.dark .rail-sidebar {
+  background: linear-gradient(180deg, #0f1623 0%, #090d14 100%);
+  border-color: rgba(255, 255, 255, 0.11);
 }
 
 .card-surface {
   background-color: #ffffff;
-  border: 1px solid #e8eef2;
-  border-radius: 0.875rem;
-  box-shadow: 0 1px 2px rgba(16, 42, 66, 0.04);
+  border: 1.25px solid #cbd5e1;
+  border-radius: 1.25rem;
+  box-shadow: 0 2px 10px rgba(38, 48, 66, 0.035);
+}
+
+.dark .card-surface {
+  background: linear-gradient(155deg, #111826 0%, #0b1019 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+}
+
+.card-steel {
+  background-color: #a5bdd6;
+  border: 1.25px solid #8da8c4;
+  border-radius: 1.25rem;
+  color: #263042;
+}
+
+.dark .card-steel {
+  background:
+    radial-gradient(circle at 90% 15%, rgba(153, 194, 236, 0.2), transparent 55%),
+    #111b2a;
+  border: 1px solid rgba(153, 194, 236, 0.35);
+  color: #ece9e2;
+}
+
+.card-charcoal {
+  background-color: #263042;
+  border: 1.25px solid #1e2736;
+  border-radius: 1.25rem;
+  color: #ffffff;
+}
+
+.dark .card-charcoal {
+  background:
+    radial-gradient(circle at 85% 20%, rgba(153, 194, 236, 0.14), transparent 52%),
+    #090d14;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #ece9e2;
+}
+
+.pill-steel {
+  background-color: #a5bdd6;
+  color: #263042;
+  border: 1px solid #8da8c4;
+  border-radius: 9999px;
+}
+
+.dark .pill-steel {
+  background-color: #99c2ec;
+  color: #080b10;
+  border: 1px solid #99c2ec;
 }

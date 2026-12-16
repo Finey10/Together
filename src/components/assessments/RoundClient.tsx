@@ -22,11 +22,6 @@ import {
   ResponsiveContainer,
   Cell,
 } from "recharts";
-import { doc, onSnapshot } from "firebase/firestore";
-import {
-  getFirebaseDb,
-  isFirebaseClientConfigured,
-} from "@/lib/firebase/client";
 import { useToast } from "@/components/ui/ToastProvider";
 import { ClassificationBadge } from "@/components/ui/StatusBadges";
 import type {
@@ -118,42 +113,16 @@ export function RoundClient({
   }, [squadId, roundId]);
 
   useEffect(() => {
-    let unsub: (() => void) | undefined;
+    if (data.round.state === "closed") return;
 
-    if (isFirebaseClientConfigured()) {
-      try {
-        const db = getFirebaseDb();
-        unsub = onSnapshot(
-          doc(db, "quiz_rounds", roundId),
-          () => {
-            void refreshRound();
-          },
-          () => {
-            // Polling fallback below keeps state synced if Firestore client auth isn't hydrated
-          }
-        );
-      } catch {
-        // Ignore
-      }
-    }
-
-    // Poll gently while open/locked so anonymous submission progress stays fresh across sessions
     const interval = setInterval(() => {
-      if (
-        data.round.state === "open" ||
-        data.round.state === "twin_open" ||
-        data.round.state === "locked" ||
-        data.round.state === "twin_locked"
-      ) {
-        void refreshRound();
-      }
-    }, 4500);
+      void refreshRound();
+    }, 3500);
 
     return () => {
       clearInterval(interval);
-      unsub?.();
     };
-  }, [roundId, data.round.state, refreshRound]);
+  }, [data.round.state, refreshRound]);
 
   const state = data.round.state;
   const activeStage: QuestionStage =
@@ -264,12 +233,12 @@ export function RoundClient({
 
     return (
       <div className="card-surface space-y-5 p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8EEF2] pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#CBD5E1] pb-4 dark:border-white/10">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#6D4AFF]">
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#5F6D80] dark:text-[#99C2EC]">
               {stageLabel} — Anonymous FaultLine Reveal
             </p>
-            <h3 className="mt-0.5 text-lg font-bold text-[#102A42]">
+            <h3 className="mt-0.5 text-lg font-extrabold uppercase text-[#263042] dark:font-editorial dark:text-xl dark:text-[#ECE9E2]">
               Group Diagnostic Results ({aggregate.valid_submission_count}{" "}
               submissions)
             </h3>
@@ -278,12 +247,12 @@ export function RoundClient({
         </div>
 
         <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
-          <div className="rounded-xl border border-[#E8EEF2] bg-[#F7F7FC] p-4">
-            <p className="mb-3 text-xs font-bold uppercase text-[#163B57]">
+          <div className="rounded-2xl border border-[#CBD5E1] bg-[#F8FAFC] p-4 dark:border-white/15 dark:bg-[#0D131E]">
+            <p className="mb-3 text-[11px] font-extrabold uppercase text-[#263042] dark:text-[#ECE9E2]">
               Anonymous Answer Distribution (Correct: Option{" "}
               {aggregate.correct_option_id})
             </p>
-            <div className="h-52 w-full">
+            <div className="h-52 w-full rounded-xl bg-white p-2 dark:bg-[#080B10]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData}>
                   <XAxis dataKey="option" />
@@ -295,11 +264,11 @@ export function RoundClient({
                         key={entry.option}
                         fill={
                           entry.isCorrect
-                            ? "#299A78"
+                            ? "#2C7A62"
                             : entry.option ===
                               aggregate.dominant_misconception_option
-                            ? "#E11D48"
-                            : "#6D4AFF"
+                            ? "#C53030"
+                            : "#5D7EA0"
                         }
                       />
                     ))}
@@ -307,14 +276,15 @@ export function RoundClient({
                 </BarChart>
               </ResponsiveContainer>
             </div>
-            <div className="mt-3 flex flex-wrap gap-3 text-xs text-[#163B57]">
-              <span>
-                Confidence — High: <strong>{aggregate.confidence_counts.high ?? 0}</strong>
+            <div className="mt-3 flex flex-wrap gap-3 text-xs text-[#263042] dark:text-[#ECE9E2]">
+              <span className="rounded-full border border-[#CBD5E1] bg-white px-3 py-0.5 dark:border-white/15 dark:bg-[#111826]">
+                Confidence — High:{" "}
+                <strong>{aggregate.confidence_counts.high ?? 0}</strong>
               </span>
-              <span>
+              <span className="rounded-full border border-[#CBD5E1] bg-white px-3 py-0.5 dark:border-white/15 dark:bg-[#111826]">
                 Medium: <strong>{aggregate.confidence_counts.medium ?? 0}</strong>
               </span>
-              <span>
+              <span className="rounded-full border border-[#CBD5E1] bg-white px-3 py-0.5 dark:border-white/15 dark:bg-[#111826]">
                 Low: <strong>{aggregate.confidence_counts.low ?? 0}</strong>
               </span>
             </div>
@@ -325,8 +295,8 @@ export function RoundClient({
               <div
                 className={`rounded-xl border p-3.5 text-xs ${
                   mySub.selected_option_id === aggregate.correct_option_id
-                    ? "border-[#299A78]/40 bg-[#76E7BE]/20 text-[#102A42]"
-                    : "border-rose-200 bg-rose-50 text-rose-900"
+                    ? "border-[#9FD0BF] bg-[#E3F1EC] text-[#1F5E4B] dark:border-[#76E7BE]/30 dark:bg-[#0F2721] dark:text-[#76E7BE]"
+                    : "border-[#EAB8B8] bg-[#FBEAEA] text-[#9B2C2C] dark:border-[#F87171]/30 dark:bg-[#2A1419] dark:text-[#FCA5A5]"
                 }`}
               >
                 <p className="font-bold">
@@ -337,23 +307,24 @@ export function RoundClient({
                     : "Needs review"}
                 </p>
                 {isCurrentUserFragile && (
-                  <p className="mt-1 font-medium text-amber-800">
-                    Personal Fragile Flag: You marked Low confidence—review the source explanation below so this stays solid on exam day.
+                  <p className="mt-1 font-medium text-[#8A5A14] dark:text-[#FCD34D]">
+                    Personal Fragile Flag: You marked Low confidence—review the
+                    source explanation below so this stays solid on exam day.
                   </p>
                 )}
               </div>
             )}
 
-            <div className="rounded-xl border border-[#E8EEF2] bg-white p-4">
-              <p className="text-xs font-bold uppercase text-[#299A78]">
+            <div className="rounded-xl border border-[#CBD5E1] bg-white p-4 dark:border-white/15 dark:bg-[#0D131E]">
+              <p className="text-[11px] font-extrabold uppercase text-[#1F5E4B] dark:text-[#76E7BE]">
                 Verified Source Explanation
               </p>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#102A42]">
+              <p className="mt-1.5 text-sm leading-relaxed text-[#263042] dark:text-[#ECE9E2]">
                 {explanation ?? "No explanation recorded."}
               </p>
               {question.source_page && (
-                <p className="mt-2 rounded-lg bg-[#F7F7FC] p-2.5 text-xs text-[#163B57]">
-                  <strong>
+                <p className="mt-2 rounded-lg bg-[#F8FAFC] p-2.5 text-xs text-[#5F6D80] dark:bg-[#111826] dark:text-[#98A4B7]">
+                  <strong className="text-[#263042] dark:text-[#ECE9E2]">
                     Source ({data.sourceDocumentName ?? "Uploaded PDF"}, Page{" "}
                     {question.source_page}):
                   </strong>{" "}
@@ -364,31 +335,33 @@ export function RoundClient({
               )}
             </div>
 
-            <div className="rounded-xl border border-[#6D4AFF]/25 bg-[#6D4AFF]/5 p-4 text-xs text-[#102A42]">
-              <p className="font-bold text-[#6D4AFF]">
+            <div className="card-steel p-4 text-xs">
+              <p className="font-extrabold uppercase tracking-wide text-[#263042] dark:text-[#99C2EC]">
                 Recommended Next Learning Activity
               </p>
-              <p className="mt-1">{aggregate.recommended_activity}</p>
+              <p className="mt-1 text-[#263042]/90 dark:text-[#ECE9E2]">
+                {aggregate.recommended_activity}
+              </p>
             </div>
           </div>
         </div>
 
         {misconceptions && Object.keys(misconceptions).length > 0 && (
-          <div className="rounded-xl border border-[#E8EEF2] bg-[#F7F7FC] p-4">
-            <p className="text-xs font-bold uppercase text-[#163B57]">
+          <div className="rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-4 dark:border-white/15 dark:bg-[#0D131E]">
+            <p className="text-[11px] font-extrabold uppercase text-[#5F6D80] dark:text-[#98A4B7]">
               Option-by-Option Misconception Guide
             </p>
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
               {question.options.map((opt) => (
                 <div
                   key={opt.id}
-                  className="rounded-lg bg-white p-2.5 text-xs border border-[#E8EEF2]"
+                  className="rounded-xl border border-[#CBD5E1] bg-white p-2.5 text-xs dark:border-white/10 dark:bg-[#111826]"
                 >
-                  <span className="font-bold text-[#102A42]">
+                  <span className="font-bold text-[#263042] dark:text-[#ECE9E2]">
                     {opt.id}) {opt.text}
                   </span>
                   {misconceptions[opt.id] && (
-                    <p className="mt-1 text-[#163B57]">
+                    <p className="mt-1 text-[#5F6D80] dark:text-[#98A4B7]">
                       {misconceptions[opt.id]}
                     </p>
                   )}
@@ -403,18 +376,17 @@ export function RoundClient({
 
   return (
     <div className="space-y-6">
-      {/* Header & Server State Machine Controls */}
       <div className="card-surface flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-md bg-[#6D4AFF]/10 px-2.5 py-0.5 text-xs font-semibold text-[#6D4AFF]">
+            <span className="pill-steel px-3 py-0.5 text-[11px] font-extrabold uppercase">
               {data.topic?.title ?? "Topic"}
             </span>
-            <span className="rounded-md bg-[#F7F7FC] px-2.5 py-0.5 text-xs font-bold uppercase text-[#102A42] border border-[#E8EEF2]">
+            <span className="rounded-full border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-0.5 text-[11px] font-bold uppercase text-[#263042] dark:border-white/15 dark:bg-[#0B0F17] dark:text-[#ECE9E2]">
               State: {state.replaceAll("_", " ")}
             </span>
           </div>
-          <h2 className="mt-1.5 text-lg font-bold text-[#102A42]">
+          <h2 className="mt-1.5 text-lg font-extrabold uppercase text-[#263042] dark:font-editorial dark:text-2xl dark:text-[#ECE9E2]">
             {activeStage === "twin"
               ? "Twin Question Check (Post-Discussion)"
               : "FaultLine Private Assessment"}
@@ -425,7 +397,7 @@ export function RoundClient({
           <button
             type="button"
             onClick={() => refreshRound()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8EEF2] bg-white px-3 py-2 text-xs font-semibold text-[#163B57] hover:bg-[#F7F7FC]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#CBD5E1] bg-white px-4 py-2 text-xs font-bold text-[#263042] hover:bg-[#F8FAFC] dark:border-white/20 dark:bg-[#111826] dark:text-[#ECE9E2] dark:hover:bg-white/10"
           >
             <RefreshCw className="h-3.5 w-3.5" /> Sync
           </button>
@@ -435,9 +407,10 @@ export function RoundClient({
               type="button"
               disabled={transitioning}
               onClick={() => handleTransition("locked")}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#102A42] px-4 py-2 text-xs font-semibold text-white hover:bg-[#163B57] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#263042] px-4 py-2 text-xs font-extrabold uppercase text-white hover:bg-[#1E2736] disabled:opacity-50 dark:bg-[#99C2EC] dark:text-[#080B10] dark:hover:bg-[#B2D3F4]"
             >
-              <Lock className="h-3.5 w-3.5" /> Lock Round
+              <Lock className="h-3.5 w-3.5 text-[#A5BDD6] dark:text-[#080B10]" />{" "}
+              Lock Round
             </button>
           )}
 
@@ -446,7 +419,7 @@ export function RoundClient({
               type="button"
               disabled={transitioning}
               onClick={() => handleTransition("revealed")}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#6D4AFF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#5B38E8] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#8DA8C4] bg-[#A5BDD6] px-4 py-2 text-xs font-extrabold uppercase text-[#263042] hover:bg-[#95B0CD] disabled:opacity-50 dark:border-[#99C2EC] dark:bg-[#99C2EC] dark:text-[#080B10]"
             >
               <Eye className="h-3.5 w-3.5" /> Reveal & Classify
             </button>
@@ -457,9 +430,10 @@ export function RoundClient({
               type="button"
               disabled={transitioning}
               onClick={() => handleTransition("twin_open")}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#299A78] px-4 py-2 text-xs font-semibold text-white hover:bg-[#238365] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#263042] px-4 py-2 text-xs font-extrabold uppercase text-white hover:bg-[#1E2736] disabled:opacity-50 dark:bg-[#99C2EC] dark:text-[#080B10]"
             >
-              <ArrowRight className="h-3.5 w-3.5" /> Start Twin Question
+              <ArrowRight className="h-3.5 w-3.5 text-[#A5BDD6] dark:text-[#080B10]" />{" "}
+              Start Twin Question
             </button>
           )}
 
@@ -468,7 +442,7 @@ export function RoundClient({
               type="button"
               disabled={transitioning}
               onClick={() => handleTransition("closed")}
-              className="rounded-xl border border-[#E8EEF2] bg-white px-3.5 py-2 text-xs font-semibold text-[#163B57] hover:bg-slate-50"
+              className="rounded-full border border-[#CBD5E1] bg-white px-4 py-2 text-xs font-bold text-[#5F6D80] hover:bg-[#F8FAFC] dark:border-white/15 dark:bg-[#111826] dark:text-[#98A4B7]"
             >
               Close Round
             </button>
@@ -479,9 +453,10 @@ export function RoundClient({
               type="button"
               disabled={transitioning}
               onClick={() => handleTransition("twin_locked")}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#102A42] px-4 py-2 text-xs font-semibold text-white hover:bg-[#163B57]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#263042] px-4 py-2 text-xs font-extrabold uppercase text-white hover:bg-[#1E2736] dark:bg-[#99C2EC] dark:text-[#080B10]"
             >
-              <Lock className="h-3.5 w-3.5" /> Lock Twin
+              <Lock className="h-3.5 w-3.5 text-[#A5BDD6] dark:text-[#080B10]" />{" "}
+              Lock Twin
             </button>
           )}
 
@@ -490,7 +465,7 @@ export function RoundClient({
               type="button"
               disabled={transitioning}
               onClick={() => handleTransition("twin_revealed")}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#6D4AFF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#5B38E8]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#8DA8C4] bg-[#A5BDD6] px-4 py-2 text-xs font-extrabold uppercase text-[#263042] hover:bg-[#95B0CD] dark:border-[#99C2EC] dark:bg-[#99C2EC] dark:text-[#080B10]"
             >
               <Eye className="h-3.5 w-3.5" /> Reveal Twin Results
             </button>
@@ -498,21 +473,20 @@ export function RoundClient({
         </div>
       </div>
 
-      {/* Live Private Question & Submission Progress */}
       {state !== "closed" && (
         <div className="card-surface p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E8EEF2] pb-3">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#163B57]">
-              <Clock className="h-3.5 w-3.5 text-[#6D4AFF]" />
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#CBD5E1] pb-3 dark:border-white/10">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#263042] dark:text-[#ECE9E2]">
+              <Clock className="h-3.5 w-3.5 text-[#5F6D80] dark:text-[#99C2EC]" />
               Live Submission Progress: {activeSubCount} of{" "}
               {data.squadMemberCount} members submitted
             </span>
-            <span className="text-xs font-medium text-slate-500">
+            <span className="text-xs font-medium text-[#5F6D80] dark:text-[#98A4B7]">
               Answers & keys remain strictly sealed until server reveal
             </span>
           </div>
 
-          <h3 className="mt-4 text-lg font-bold leading-snug text-[#102A42]">
+          <h3 className="mt-4 text-lg font-extrabold leading-snug text-[#263042] dark:text-[#ECE9E2]">
             {activeQuestion.question_text}
           </h3>
 
@@ -528,20 +502,20 @@ export function RoundClient({
                       onClick={() => setSelectedOption(opt.id)}
                       className={`flex items-start gap-3 rounded-xl border p-4 text-left text-sm transition-all ${
                         chosen
-                          ? "border-[#6D4AFF] bg-[#6D4AFF]/5 ring-2 ring-[#6D4AFF]/20"
-                          : "border-[#E8EEF2] bg-[#F7F7FC] hover:bg-white"
+                          ? "border-[#263042] bg-[#A5BDD6]/35 ring-2 ring-[#263042]/15 dark:border-[#99C2EC] dark:bg-[#172336] dark:ring-[#99C2EC]/25"
+                          : "border-[#CBD5E1] bg-[#F8FAFC] hover:bg-white dark:border-white/15 dark:bg-[#0D131E] dark:hover:bg-[#131C2B]"
                       }`}
                     >
                       <span
-                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
+                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold ${
                           chosen
-                            ? "bg-[#6D4AFF] text-white"
-                            : "bg-white text-[#102A42] border border-[#E8EEF2]"
+                            ? "bg-[#263042] text-white dark:bg-[#99C2EC] dark:text-[#080B10]"
+                            : "border border-[#CBD5E1] bg-white text-[#263042] dark:border-white/15 dark:bg-[#111826] dark:text-[#ECE9E2]"
                         }`}
                       >
                         {opt.id}
                       </span>
-                      <span className="font-medium text-[#102A42]">
+                      <span className="font-semibold text-[#263042] dark:text-[#ECE9E2]">
                         {opt.text}
                       </span>
                     </button>
@@ -550,7 +524,7 @@ export function RoundClient({
               </div>
 
               <div>
-                <p className="text-xs font-bold uppercase tracking-wide text-[#163B57]">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#5F6D80] dark:text-[#98A4B7]">
                   How confident are you in this answer?
                 </p>
                 <div className="mt-2 grid grid-cols-3 gap-3">
@@ -559,10 +533,10 @@ export function RoundClient({
                       key={lvl}
                       type="button"
                       onClick={() => setConfidence(lvl)}
-                      className={`rounded-xl border px-3 py-2.5 text-xs font-bold capitalize transition-all ${
+                      className={`rounded-full border px-3 py-2.5 text-xs font-extrabold uppercase tracking-wide transition-all ${
                         confidence === lvl
-                          ? "border-[#299A78] bg-[#76E7BE]/25 text-[#102A42]"
-                          : "border-[#E8EEF2] bg-[#F7F7FC] text-[#163B57] hover:bg-white"
+                          ? "border-[#263042] bg-[#263042] text-white dark:border-[#99C2EC] dark:bg-[#99C2EC] dark:text-[#080B10]"
+                          : "border-[#CBD5E1] bg-[#F8FAFC] text-[#5F6D80] hover:bg-white hover:text-[#263042] dark:border-white/15 dark:bg-[#0D131E] dark:text-[#98A4B7] dark:hover:bg-white/10 dark:hover:text-[#ECE9E2]"
                       }`}
                     >
                       {lvl} Confidence
@@ -574,7 +548,7 @@ export function RoundClient({
               <button
                 type="submit"
                 disabled={submitting || !selectedOption}
-                className="w-full rounded-xl bg-[#6D4AFF] px-5 py-3 text-sm font-semibold text-white hover:bg-[#5B38E8] disabled:opacity-50"
+                className="w-full rounded-full bg-[#263042] px-5 py-3 text-xs font-extrabold uppercase tracking-wider text-white transition hover:bg-[#1E2736] disabled:opacity-50 dark:bg-[#99C2EC] dark:text-[#080B10] dark:hover:bg-[#B2D3F4]"
               >
                 {submitting
                   ? "Submitting privately..."
@@ -582,10 +556,10 @@ export function RoundClient({
               </button>
             </form>
           ) : (
-            <div className="mt-5 rounded-xl border border-[#E8EEF2] bg-[#F7F7FC] p-4">
+            <div className="mt-5 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-4 dark:border-white/15 dark:bg-[#0D131E]">
               {myActiveSub ? (
-                <div className="flex items-center gap-2.5 text-sm font-semibold text-[#102A42]">
-                  <CheckCircle2 className="h-5 w-5 text-[#299A78]" />
+                <div className="flex items-center gap-2.5 text-sm font-bold text-[#263042] dark:text-[#ECE9E2]">
+                  <CheckCircle2 className="h-5 w-5 text-[#1F5E4B] dark:text-[#76E7BE]" />
                   <span>
                     Your private submission is recorded: Option{" "}
                     {myActiveSub.selected_option_id} ({myActiveSub.confidence}{" "}
@@ -593,20 +567,21 @@ export function RoundClient({
                   </span>
                 </div>
               ) : (
-                <p className="text-sm font-medium text-[#163B57]">
+                <p className="text-sm font-medium text-[#5F6D80] dark:text-[#98A4B7]">
                   This stage is no longer accepting new submissions.
                 </p>
               )}
               {(state === "open" || state === "twin_open") && (
-                <p className="mt-1.5 text-xs text-[#163B57]">
-                  Waiting for teammates to submit. Once everyone has answered, click{" "}
-                  <strong>Lock Round</strong> and then{" "}
+                <p className="mt-1.5 text-xs text-[#5F6D80] dark:text-[#98A4B7]">
+                  Waiting for teammates to submit. Once everyone has answered,
+                  click <strong>Lock Round</strong> and then{" "}
                   <strong>Reveal & Classify</strong>.
                 </p>
               )}
               {(state === "locked" || state === "twin_locked") && (
-                <p className="mt-1.5 text-xs text-[#6D4AFF] font-semibold">
-                  Round is atomically locked. Click Reveal above to compute the anonymous FaultLine classification.
+                <p className="mt-1.5 text-xs font-bold text-[#263042] dark:text-[#99C2EC]">
+                  Round is atomically locked. Click Reveal above to compute the
+                  anonymous FaultLine classification.
                 </p>
               )}
             </div>
@@ -614,7 +589,6 @@ export function RoundClient({
         </div>
       )}
 
-      {/* Revealed Original Stage */}
       {data.revealed.original &&
         renderRevealedPanel(
           "Stage 1 (Original Question)",
@@ -623,7 +597,6 @@ export function RoundClient({
           data.mySubmissions.original
         )}
 
-      {/* Revealed Twin Stage */}
       {data.revealed.twin &&
         data.twinQuestion &&
         renderRevealedPanel(
@@ -633,17 +606,17 @@ export function RoundClient({
           data.mySubmissions.twin
         )}
 
-      {/* Resolution CTA bar after reveal */}
       {(data.revealed.original || data.revealed.twin) && (
-        <div className="card-surface flex flex-col justify-between gap-4 border-[#6D4AFF]/30 bg-white p-5 sm:flex-row sm:items-center">
+        <div className="card-charcoal flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
           <div className="flex items-start gap-3">
-            <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#6D4AFF]" />
+            <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#A5BDD6] dark:text-[#99C2EC]" />
             <div>
-              <p className="text-sm font-bold text-[#102A42]">
+              <p className="text-sm font-extrabold uppercase">
                 Ready to resolve misconceptions together?
               </p>
-              <p className="text-xs text-[#163B57]">
-                Ask Bloom to pull the exact PDF passage and propose a shared Resolution Note before answering the Twin Question.
+              <p className="text-xs text-slate-300 dark:text-[#98A4B7]">
+                Ask Bloom to pull the exact PDF passage and propose a shared
+                Resolution Note before answering the Twin Question.
               </p>
             </div>
           </div>
@@ -651,13 +624,13 @@ export function RoundClient({
           <div className="flex flex-wrap gap-2.5">
             <Link
               href={`/squads/${squadId}/bloom?topicId=${data.topic?.id ?? ""}&roundId=${roundId}`}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#6D4AFF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#5B38E8]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#A5BDD6] px-4 py-2 text-xs font-extrabold uppercase text-[#263042] hover:bg-white dark:bg-[#99C2EC] dark:text-[#080B10] dark:hover:bg-[#B2D3F4]"
             >
               <Sparkles className="h-3.5 w-3.5" /> Ask Bloom
             </Link>
             <Link
               href={`/squads/${squadId}/notes`}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8EEF2] bg-[#F7F7FC] px-4 py-2 text-xs font-semibold text-[#102A42] hover:bg-white"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-bold uppercase text-white hover:bg-white/20"
             >
               <BookOpen className="h-3.5 w-3.5" /> Resolution Notes
             </Link>

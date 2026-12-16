@@ -80,7 +80,8 @@ export function deterministicCitationCheck(
  */
 export async function verifyGeneratedQuestion(
   mcq: SingleGeneratedMCQ,
-  chunks: readonly RetrievedChunk[]
+  chunks: readonly RetrievedChunk[],
+  signal?: AbortSignal
 ): Promise<VerificationOutcome> {
   const detCheck = deterministicCitationCheck(mcq, chunks);
   if (!detCheck.ok || !detCheck.matchedChunk) {
@@ -118,6 +119,7 @@ Select the single best answer supported by this passage.`;
     systemInstruction: VERIFIER_SYSTEM_INSTRUCTION,
     prompt,
     schema: IndependentVerificationSchema,
+    signal,
     modelOverride: verifierModel,
     temperature: 0.1,
   });

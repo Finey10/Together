@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+// Firestore creates 20-character IDs. Older records use UUIDs.
+const RecordId = z.union([z.string().uuid(), z.string().regex(/^[A-Za-z0-9]{20}$/)]);
+
 export const OptionIdSchema = z.enum(["A", "B", "C", "D"]);
 export const ConfidenceSchema = z.enum(["low", "medium", "high"]);
 export const QuestionStageSchema = z.enum(["original", "twin"]);
@@ -41,18 +44,18 @@ export const JoinSquadSchema = z.object({
 export const CreateTopicSchema = z.object({
   title: z.string().trim().min(2).max(120),
   description: z.string().trim().max(500).optional().default(""),
-  parentTopicId: z.string().uuid().optional().nullable(),
+  parentTopicId: RecordId.optional().nullable(),
 });
 
 export const UpdateTopicSchema = z.object({
   title: z.string().trim().min(2).max(120).optional(),
   description: z.string().trim().max(500).optional(),
   isPrepared: z.boolean().optional(),
-  parentTopicId: z.string().uuid().nullable().optional(),
+  parentTopicId: RecordId.nullable().optional(),
 });
 
 export const CreateManualQuestionSchema = z.object({
-  topicId: z.string().uuid(),
+  topicId: RecordId,
   questionText: z.string().trim().min(10).max(1000),
   options: z.array(QuestionOptionSchema).length(4),
   correctOptionId: OptionIdSchema,
@@ -72,8 +75,8 @@ export const CreateManualQuestionSchema = z.object({
 });
 
 export const StartRoundSchema = z.object({
-  topicId: z.string().uuid(),
-  questionId: z.string().uuid(),
+  topicId: RecordId,
+  questionId: RecordId,
 });
 
 export const SubmitAnswerSchema = z.object({
@@ -87,8 +90,8 @@ export const TransitionRoundSchema = z.object({
 });
 
 export const ResolutionNoteCreateSchema = z.object({
-  topicId: z.string().uuid(),
-  roundId: z.string().uuid().optional().nullable(),
+  topicId: RecordId,
+  roundId: RecordId.optional().nullable(),
   title: z.string().trim().min(3).max(160),
   content: z.string().trim().min(10).max(10000),
   sourceReferences: z
@@ -97,7 +100,7 @@ export const ResolutionNoteCreateSchema = z.object({
         documentId: z.string().uuid(),
         fileName: z.string(),
         pageNumber: z.number().int().min(1),
-        chunkId: z.string().uuid().optional(),
+        chunkId: RecordId.optional(),
         excerpt: z.string(),
       })
     )
@@ -113,8 +116,8 @@ export const ResolutionNoteUpdateSchema = z.object({
 
 export const BloomRequestSchema = z.object({
   prompt: z.string().trim().min(2).max(2000),
-  topicId: z.string().uuid().optional().nullable(),
-  roundId: z.string().uuid().optional().nullable(),
+  topicId: RecordId.optional().nullable(),
+  roundId: RecordId.optional().nullable(),
   operation: z
     .enum([
       "auto",
@@ -128,7 +131,7 @@ export const BloomRequestSchema = z.object({
 });
 
 export const PrepareQuestionsSchema = z.object({
-  topicId: z.string().uuid(),
+  topicId: RecordId,
   count: z.number().int().min(1).max(3).optional().default(1),
   difficulty: z.enum(["easy", "medium", "hard"]).optional().default("medium"),
 });

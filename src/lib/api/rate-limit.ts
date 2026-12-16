@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 const WINDOW_MS = 60_000;
 const limits = {
   bloom: 10,
+  copilot: 4,
   bloomHistory: 60,
   prepareQuestions: 10,
   extractTopics: 10,

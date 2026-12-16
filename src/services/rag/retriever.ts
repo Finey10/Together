@@ -60,11 +60,13 @@ const B = 0.75;
 export async function retrieveStudyChunks(params: {
   squadId: string;
   topicId?: string | null;
+  topicIds?: readonly string[];
+  allowSample?: boolean;
   query: string;
   limit?: number;
 }): Promise<RetrievedChunk[]> {
   const keywords = new Set(extractKeywords(params.query));
-  if (!keywords.size) return [];
+  if (!keywords.size && !params.allowSample) return [];
 
   const db = getAdminDb();
   const docsSnap = await db
@@ -95,6 +97,7 @@ export async function retrieveStudyChunks(params: {
     const fileName = (document.data().file_name as string) ?? "Study Material";
     for (const doc of snapshot.docs) {
       const data = doc.data();
+      if (params.topicIds?.length && !params.topicIds.includes(data.topic_id)) continue;
       const content = data.content as string;
       const tokens = tokenize(content);
       chunkCount++;
@@ -105,7 +108,8 @@ export async function retrieveStudyChunks(params: {
           frequencies.set(token, (frequencies.get(token) ?? 0) + 1);
         }
       }
-      if (!frequencies.size) continue;
+      // Broad practice requests may use a bounded sample when no query terms match.
+      if (!frequencies.size && (!params.allowSample || matches.length >= (params.limit ?? 6))) continue;
       for (const term of frequencies.keys()) {
         documentFrequency.set(term, (documentFrequency.get(term) ?? 0) + 1);
       }
@@ -136,8 +140,9 @@ export async function retrieveStudyChunks(params: {
     }
     return { ...chunk, score };
   });
-  scored.sort((a, b) => b.score - a.score || a.pageNumber - b.pageNumber);
-  return scored.slice(0, params.limit ?? 6);
+  const hits = scored.some(c => c.score > 0) ? scored.filter(c => c.score > 0) : scored;
+  hits.sort((a, b) => b.score - a.score || a.pageNumber - b.pageNumber);
+  return hits.slice(0, params.limit ?? 6);
 }
 
 function escapeSource(value: string): string {

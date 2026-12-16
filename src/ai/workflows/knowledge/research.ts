@@ -20,12 +20,16 @@ export interface KnowledgeResearchResult {
 export async function runKnowledgeResearch(params: {
   squadId: string;
   topicId?: string | null;
+  topicIds?: readonly string[];
+  allowSample?: boolean;
   query: string;
   limit?: number;
 }): Promise<KnowledgeResearchResult> {
   const chunks = await retrieveStudyChunks({
     squadId: params.squadId,
     topicId: params.topicId,
+    topicIds: params.topicIds,
+    allowSample: params.allowSample,
     query: params.query,
     limit: params.limit ?? 6,
   });

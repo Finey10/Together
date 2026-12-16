@@ -24,6 +24,8 @@ export async function generateQuestionPairFromSources(params: {
   difficulty: "easy" | "medium" | "hard";
   chunks: readonly RetrievedChunk[];
   previousFailureReason?: string;
+  language?: string;
+  signal?: AbortSignal;
 }): Promise<GeneratedQuestionPair> {
   const provider = getAIProvider();
   const delimited = formatDelimitedSources(params.chunks);
@@ -35,6 +37,7 @@ export async function generateQuestionPairFromSources(params: {
   const prompt = `Topic: ${params.topicTitle}
 Description: ${params.topicDescription || "N/A"}
 Difficulty: ${params.difficulty}
+Language: ${params.language ?? "Match the source"} (keep quotes verbatim). Never mark the answer in the question or option text.
 ${retryNote}
 
 Study Sources:
@@ -46,6 +49,7 @@ Generate one original diagnostic MCQ and one twin MCQ grounded in the sources ab
     systemInstruction: SYSTEM_INSTRUCTION,
     prompt,
     schema: GeneratedQuestionPairSchema,
+    signal: params.signal,
     temperature: 0.25,
   });
 }

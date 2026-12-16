@@ -3,12 +3,8 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
-import { LogIn, Users } from "lucide-react";
-import { signInWithEmailAndPassword } from "firebase/auth";
-import {
-  getFirebaseAuth,
-  isFirebaseClientConfigured,
-} from "@/lib/firebase/client";
+import { ArrowRight } from "lucide-react";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { TopNav } from "@/components/layout/TopNav";
 
 function SignInForm() {
@@ -24,33 +20,21 @@ function SignInForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-
-    if (!isFirebaseClientConfigured()) {
-      setError(
-        "Firebase client environment variables are missing. Configure NEXT_PUBLIC_FIREBASE_* in .env.local."
-      );
-      return;
-    }
-
     setLoading(true);
-    try {
-      const auth = getFirebaseAuth();
-      const cred = await signInWithEmailAndPassword(
-        auth,
-        email.trim(),
-        password
-      );
-      const idToken = await cred.user.getIdToken();
 
-      const sessionRes = await fetch("/api/auth/session", {
+    try {
+      const res = await fetch("/api/auth/sign-in", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idToken }),
+        body: JSON.stringify({
+          email: email.trim(),
+          password,
+        }),
       });
 
-      if (!sessionRes.ok) {
-        const data = await sessionRes.json();
-        setError(data.error ?? "Failed to establish server session.");
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "Sign in failed.");
         return;
       }
 
@@ -64,84 +48,86 @@ function SignInForm() {
   };
 
   return (
-    <div className="mx-auto mt-12 max-w-md px-4">
-      <div className="card-surface p-7">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#6D4AFF]/10 text-[#6D4AFF]">
-            <Users className="h-5 w-5" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-[#102A42]">
-              Sign in to TOGETHER
-            </h1>
-            <p className="text-xs text-[#163B57]">
-              Access your collaborative study squads
-            </p>
+    <div className="mx-auto mt-10 max-w-md px-4 pb-12">
+      <div className="wordly-window overflow-hidden">
+        <div className="border-b border-[#263042]/15 bg-[#A5BDD6] p-6 text-[#263042] dark:border-white/10 dark:bg-[#111927] dark:text-[#ECE9E2]">
+          <div className="flex items-center gap-3">
+            <BrandLogo size={44} />
+            <div>
+              <h1 className="text-xl font-extrabold uppercase tracking-wide dark:font-editorial dark:text-2xl">
+                Sign in to TOGETHER
+              </h1>
+              <p className="text-xs font-medium text-[#263042]/80 dark:text-[#98A4B7]">
+                access your collaborative study squads
+              </p>
+            </div>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div>
-            <label
-              htmlFor="email"
-              className="block text-xs font-semibold uppercase tracking-wide text-[#163B57]"
-            >
-              Email Address
-            </label>
-            <input
-              id="email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="student@university.edu"
-              className="mt-1.5 w-full rounded-xl border border-[#E8EEF2] bg-[#F7F7FC] px-3.5 py-2.5 text-sm text-[#102A42] focus:border-[#6D4AFF] focus:bg-white focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="password"
-              className="block text-xs font-semibold uppercase tracking-wide text-[#163B57]"
-            >
-              Password
-            </label>
-            <input
-              id="password"
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              className="mt-1.5 w-full rounded-xl border border-[#E8EEF2] bg-[#F7F7FC] px-3.5 py-2.5 text-sm text-[#102A42] focus:border-[#6D4AFF] focus:bg-white focus:outline-none"
-            />
-          </div>
-
-          {error && (
-            <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800">
-              {error}
+        <div className="bg-white p-7 dark:bg-[#0C1018]">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label
+                htmlFor="email"
+                className="block text-[11px] font-bold uppercase tracking-wider text-[#5F6D80] dark:text-[#98A4B7]"
+              >
+                Email Address
+              </label>
+              <input
+                id="email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="student@university.edu"
+                className="mt-1.5 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#263042] transition focus:border-[#263042] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#101622] dark:text-[#ECE9E2] dark:focus:border-[#99C2EC]"
+              />
             </div>
-          )}
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#6D4AFF] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#5B38E8] disabled:opacity-60"
-          >
-            <LogIn className="h-4 w-4" />
-            {loading ? "Signing in..." : "Sign in"}
-          </button>
-        </form>
+            <div>
+              <label
+                htmlFor="password"
+                className="block text-[11px] font-bold uppercase tracking-wider text-[#5F6D80] dark:text-[#98A4B7]"
+              >
+                Password
+              </label>
+              <input
+                id="password"
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="mt-1.5 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#263042] transition focus:border-[#263042] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#101622] dark:text-[#ECE9E2] dark:focus:border-[#99C2EC]"
+              />
+            </div>
 
-        <p className="mt-5 text-center text-xs text-[#163B57]">
-          New to TOGETHER?{" "}
-          <Link
-            href="/auth/sign-up"
-            className="font-semibold text-[#6D4AFF] hover:underline"
-          >
-            Create a student account
-          </Link>
-        </p>
+            {error && (
+              <div className="rounded-xl border border-[#EAB8B8] bg-[#FBEAEA] px-4 py-2.5 text-xs font-semibold text-[#9B2C2C] dark:border-[#F87171]/40 dark:bg-[#2A1419] dark:text-[#FCA5A5]">
+                {error}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="flex w-full items-center justify-center gap-2 rounded-full border border-[#263042] bg-[#263042] px-6 py-3 text-xs font-extrabold uppercase tracking-wider text-white transition hover:bg-[#1E2736] disabled:opacity-60 dark:border-[#99C2EC] dark:bg-[#99C2EC] dark:text-[#080B10] dark:hover:bg-[#B2D3F4]"
+            >
+              <span>{loading ? "Signing in..." : "Sign in to Workspace"}</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </form>
+
+          <p className="mt-6 text-center text-xs text-[#5F6D80] dark:text-[#98A4B7]">
+            New to TOGETHER?{" "}
+            <Link
+              href="/auth/sign-up"
+              className="font-bold text-[#263042] underline decoration-[#A5BDD6] decoration-2 underline-offset-4 dark:text-[#99C2EC] dark:decoration-[#99C2EC]/50"
+            >
+              Create a student account
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );
@@ -149,9 +135,15 @@ function SignInForm() {
 
 export default function SignInPage() {
   return (
-    <div className="min-h-screen bg-[#F7F7FC]">
+    <div className="min-h-screen bg-[#EDF1F6] dark:bg-[#080B10]">
       <TopNav />
-      <Suspense fallback={<div className="p-8 text-center text-sm">Loading...</div>}>
+      <Suspense
+        fallback={
+          <div className="p-8 text-center text-sm text-[#5F6D80] dark:text-[#98A4B7]">
+            Loading...
+          </div>
+        }
+      >
         <SignInForm />
       </Suspense>
     </div>

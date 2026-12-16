@@ -11,7 +11,11 @@ service cloud.firestore {
         exists(/databases/$(database)/documents/squad_members/$(squadId + "_" + request.auth.uid));
     }
 
-    // User profiles: own read/write (squadmate names are projected safely via server APIs)
+    // User credentials & profiles: server-only via firebase-admin
+    match /users/{userId} {
+      allow read, write: if false;
+    }
+
     match /profiles/{userId} {
       allow read, write: if isSignedIn() && request.auth.uid == userId;
     }
@@ -20,6 +24,15 @@ service cloud.firestore {
     match /squads/{squadId} {
       allow read: if isSquadMember(squadId);
       allow write: if false;
+    }
+
+    // Server sessions mediate chat, including reads by squad members.
+    match /squad_messages/{messageId} {
+      allow read, write: if false;
+    }
+
+    match /squad_message_limits/{userId} {
+      allow read, write: if false;
     }
 
     // Squad membership records

@@ -33,10 +33,15 @@ export async function resolveActionProposal(params: {
     }
 
     if (proposal.created_by === params.userId) {
-      throw new ProposalServiceError(
-        "Another squad member must review your proposal.",
-        403
+      const members = await tx.get(
+        db.collection("squad_members").where("squad_id", "==", params.squadId).limit(2)
       );
+      if (members.size !== 1 || members.docs[0]?.data().user_id !== params.userId) {
+        throw new ProposalServiceError(
+          "Another squad member must review your proposal.",
+          403
+        );
+      }
     }
 
     const now = new Date().toISOString();

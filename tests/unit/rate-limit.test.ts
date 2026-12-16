@@ -3,10 +3,10 @@ import { checkRateLimit } from "@/lib/api/rate-limit";
 
 afterEach(() => { vi.useRealTimers(); });
 
-it.each(["bloom", "prepareQuestions", "extractTopics", "joinSquad", "bloomHistory"] as const)(
+it.each(["copilot", "bloom", "prepareQuestions", "extractTopics", "joinSquad", "bloomHistory"] as const)(
   "limits %s independently by user and resets after one minute", action => {
     vi.useFakeTimers({ now: 0 });
-    const limit = action === "bloomHistory" ? 60 : 10;
+    const limit = action === "bloomHistory" ? 60 : action === "copilot" ? 4 : 10;
     for (let i = 0; i < limit; i++) {
       expect(checkRateLimit("alice", action)).toBeNull();
     }

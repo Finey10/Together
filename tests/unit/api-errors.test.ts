@@ -5,7 +5,7 @@ import { resolveActionProposal } from "@/services/proposals/proposal-service";
 const { get, update } = vi.hoisted(() => ({ get: vi.fn(), update: vi.fn() }));
 vi.mock("@/lib/firebase/admin", () => ({
   getAdminDb: () => ({
-    collection: () => ({ doc: vi.fn(), add: vi.fn() }),
+    collection: () => ({ doc: vi.fn(), add: vi.fn(), where: () => ({ limit: vi.fn() }) }),
     runTransaction: (run: (tx: unknown) => unknown) => run({ get, update }),
   }),
 }));
@@ -26,6 +26,7 @@ it.each([
   get.mockResolvedValueOnce({
     exists: status !== "missing", data: () => ({ ...proposal, approval_status: status }),
   });
+  if (userId === "author") get.mockResolvedValueOnce({ size: 2 });
   const response = await resolveActionProposal({ ...params, userId, decision }).then(
     () => { throw new Error("Expected a proposal error"); }, handleApiError
   );
@@ -49,4 +50,11 @@ it("logs unknown errors only on the server", async () => {
   } finally {
     log.mockRestore();
   }
+});
+
+it("allows the sole member to approve their own proposal", async () => {
+  get.mockResolvedValueOnce({ exists: true, data: () => proposal })
+    .mockResolvedValueOnce({ size: 1, docs: [{ data: () => ({ user_id: "author" }) }] });
+  await expect(resolveActionProposal({ ...params, userId: "author" }))
+    .resolves.toMatchObject({ approved_by: "author" });
 });

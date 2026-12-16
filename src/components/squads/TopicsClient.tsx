@@ -43,7 +43,6 @@ export function TopicsClient({
   const [parentTopicId, setParentTopicId] = useState("");
   const [adding, setAdding] = useState(false);
 
-  // Syllabus extraction state
   const [syllabusText, setSyllabusText] = useState("");
   const [syllabusFile, setSyllabusFile] = useState<File | null>(null);
   const [extracting, setExtracting] = useState(false);
@@ -185,19 +184,20 @@ export function TopicsClient({
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="card-surface p-5">
           <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-[#6D4AFF]" />
-            <h2 className="text-base font-bold text-[#102A42]">
-              Syllabus Extraction (PDF or Text)
-            </h2>
+            <span className="pill-steel px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider">
+              <Sparkles className="mr-1 inline h-3 w-3" />
+              SYLLABUS EXTRACTION
+            </span>
           </div>
-          <p className="mt-1 text-xs text-[#163B57]">
-            Upload a text-based syllabus PDF or paste unit outlines. You can review and edit extracted topics before saving.
+          <p className="mt-2.5 text-xs leading-relaxed text-[#5F6D80] dark:text-[#98A4B7]">
+            Upload a text-based syllabus PDF or paste unit outlines. You can
+            review and edit extracted topics before saving.
           </p>
 
           <form onSubmit={handleExtractSyllabus} className="mt-4 space-y-3">
-            <label className="flex cursor-pointer items-center justify-between rounded-xl border border-dashed border-[#6D4AFF]/40 bg-[#F7F7FC] px-3.5 py-2.5 text-xs font-medium text-[#163B57] hover:bg-white">
+            <label className="flex cursor-pointer items-center justify-between rounded-xl border border-dashed border-[#8DA8C4] bg-[#DCE7F3]/50 px-4 py-2.5 text-xs font-bold text-[#263042] transition hover:bg-[#DCE7F3] dark:border-[#99C2EC]/40 dark:bg-[#141E2E] dark:text-[#ECE9E2] dark:hover:bg-[#19263B]">
               <span className="flex items-center gap-2">
-                <Upload className="h-4 w-4 text-[#6D4AFF]" />
+                <Upload className="h-4 w-4 dark:text-[#99C2EC]" />
                 {syllabusFile
                   ? syllabusFile.name
                   : "Optional: Select syllabus PDF"}
@@ -215,7 +215,7 @@ export function TopicsClient({
                     ev.preventDefault();
                     setSyllabusFile(null);
                   }}
-                  className="text-rose-600 hover:underline"
+                  className="text-[#9B2C2C] hover:underline dark:text-[#FCA5A5]"
                 >
                   Clear
                 </button>
@@ -226,31 +226,37 @@ export function TopicsClient({
               rows={4}
               value={syllabusText}
               onChange={(e) => setSyllabusText(e.target.value)}
-              placeholder={"Module 1: Process Management\n- CPU Scheduling\nModule 2: Deadlocks\n- Coffman Conditions\n- Banker's Algorithm"}
-              className="w-full rounded-xl border border-[#E8EEF2] bg-[#F7F7FC] p-3 text-xs text-[#102A42] focus:border-[#6D4AFF] focus:bg-white focus:outline-none"
+              placeholder={
+                "Module 1: Process Management\n- CPU Scheduling\nModule 2: Deadlocks\n- Coffman Conditions\n- Banker's Algorithm"
+              }
+              className="w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-3 text-xs text-[#263042] focus:border-[#263042] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#0B0F17] dark:text-[#ECE9E2] dark:focus:border-[#99C2EC]"
             />
 
             <button
               type="submit"
-              disabled={extracting || (!syllabusFile && syllabusText.trim().length < 10)}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#6D4AFF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#5B38E8] disabled:opacity-50"
+              disabled={
+                extracting || (!syllabusFile && syllabusText.trim().length < 10)
+              }
+              className="inline-flex items-center gap-2 rounded-full bg-[#263042] px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white transition hover:bg-[#1E2736] disabled:opacity-50 dark:bg-[#99C2EC] dark:text-[#080B10] dark:hover:bg-[#B2D3F4]"
             >
-              <Sparkles className="h-3.5 w-3.5" />
-              {extracting ? "Extracting topics..." : "Extract Topics for Review"}
+              <Sparkles className="h-3.5 w-3.5 text-[#A5BDD6] dark:text-[#080B10]" />
+              {extracting
+                ? "Extracting topics..."
+                : "Extract Topics for Review"}
             </button>
           </form>
         </div>
 
         <div className="card-surface p-5">
           <div className="flex items-center gap-2">
-            <Plus className="h-4 w-4 text-[#299A78]" />
-            <h2 className="text-base font-bold text-[#102A42]">
-              Add Topic Manually
-            </h2>
+            <span className="pill-steel px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider">
+              <Plus className="mr-1 inline h-3 w-3" />
+              ADD TOPIC MANUALLY
+            </span>
           </div>
           <form onSubmit={handleAddTopic} className="mt-4 space-y-3">
             <div>
-              <label className="block text-xs font-semibold text-[#163B57]">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#5F6D80] dark:text-[#98A4B7]">
                 Topic Title
               </label>
               <input
@@ -259,18 +265,18 @@ export function TopicsClient({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Deadlocks & Banker's Algorithm"
-                className="mt-1 w-full rounded-xl border border-[#E8EEF2] bg-[#F7F7FC] px-3 py-2 text-sm text-[#102A42] focus:border-[#6D4AFF] focus:bg-white focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 py-2 text-sm text-[#263042] focus:border-[#263042] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#0B0F17] dark:text-[#ECE9E2] dark:focus:border-[#99C2EC]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#163B57]">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#5F6D80] dark:text-[#98A4B7]">
                 Parent Chapter (Optional)
               </label>
               <select
                 value={parentTopicId}
                 onChange={(e) => setParentTopicId(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-[#E8EEF2] bg-[#F7F7FC] px-3 py-2 text-sm text-[#102A42] focus:border-[#6D4AFF] focus:bg-white focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 py-2 text-sm text-[#263042] focus:border-[#263042] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#0B0F17] dark:text-[#ECE9E2] dark:focus:border-[#99C2EC]"
               >
                 <option value="">Top-level chapter / topic</option>
                 {topLevelTopics.map((t) => (
@@ -282,7 +288,7 @@ export function TopicsClient({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#163B57]">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#5F6D80] dark:text-[#98A4B7]">
                 Description
               </label>
               <input
@@ -290,16 +296,16 @@ export function TopicsClient({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Necessary conditions, resource allocation graphs, safe states"
-                className="mt-1 w-full rounded-xl border border-[#E8EEF2] bg-[#F7F7FC] px-3 py-2 text-sm text-[#102A42] focus:border-[#6D4AFF] focus:bg-white focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 py-2 text-sm text-[#263042] focus:border-[#263042] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#0B0F17] dark:text-[#ECE9E2] dark:focus:border-[#99C2EC]"
               />
             </div>
 
             <button
               type="submit"
               disabled={adding || !title.trim()}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#102A42] px-4 py-2 text-xs font-semibold text-white hover:bg-[#163B57] disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-full bg-[#263042] px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white transition hover:bg-[#1E2736] disabled:opacity-50 dark:bg-[#99C2EC] dark:text-[#080B10] dark:hover:bg-[#B2D3F4]"
             >
-              <Plus className="h-3.5 w-3.5" />
+              <Plus className="h-3.5 w-3.5 text-[#A5BDD6] dark:text-[#080B10]" />
               {adding ? "Adding..." : "Add Topic"}
             </button>
           </form>
@@ -307,21 +313,22 @@ export function TopicsClient({
       </div>
 
       {draftTopics.length > 0 && (
-        <div className="card-surface border-[#6D4AFF]/40 p-5">
+        <div className="card-steel p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-base font-bold text-[#102A42]">
+              <h3 className="text-sm font-extrabold uppercase tracking-wider text-[#263042] dark:text-[#ECE9E2]">
                 Review & Edit Extracted Topics ({draftTopics.length})
               </h3>
-              <p className="text-xs text-[#163B57]">
-                Edit titles or remove items before committing them to your squad syllabus.
+              <p className="text-xs text-[#263042]/80 dark:text-[#98A4B7]">
+                Edit titles or remove items before committing them to your squad
+                syllabus.
               </p>
             </div>
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => setDraftTopics([])}
-                className="rounded-xl border border-[#E8EEF2] px-3.5 py-2 text-xs font-semibold text-[#163B57] hover:bg-slate-50"
+                className="rounded-full border border-[#263042] bg-white px-4 py-2 text-xs font-bold text-[#263042] hover:bg-[#F8FAFC] dark:border-white/20 dark:bg-[#0B0F17] dark:text-[#ECE9E2]"
               >
                 Discard
               </button>
@@ -329,7 +336,7 @@ export function TopicsClient({
                 type="button"
                 onClick={handleSaveDrafts}
                 disabled={savingDrafts}
-                className="rounded-xl bg-[#299A78] px-4 py-2 text-xs font-semibold text-white hover:bg-[#238365] disabled:opacity-50"
+                className="rounded-full bg-[#263042] px-5 py-2 text-xs font-extrabold uppercase text-white hover:bg-[#1E2736] disabled:opacity-50 dark:bg-[#99C2EC] dark:text-[#080B10]"
               >
                 {savingDrafts ? "Saving..." : "Approve & Save Topics"}
               </button>
@@ -340,7 +347,7 @@ export function TopicsClient({
             {draftTopics.map((draft, idx) => (
               <div
                 key={idx}
-                className="rounded-xl border border-[#E8EEF2] bg-[#F7F7FC] p-3.5"
+                className="rounded-xl border border-[#CBD5E1] bg-white p-3.5 dark:border-white/15 dark:bg-[#0B0F17]"
               >
                 <div className="flex items-center gap-2">
                   <input
@@ -351,14 +358,14 @@ export function TopicsClient({
                       next[idx] = { ...draft, title: e.target.value };
                       setDraftTopics(next);
                     }}
-                    className="flex-1 rounded-lg border border-[#E8EEF2] bg-white px-2.5 py-1.5 text-sm font-semibold text-[#102A42]"
+                    className="flex-1 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-1.5 text-sm font-bold text-[#263042] dark:border-white/15 dark:bg-[#111826] dark:text-[#ECE9E2]"
                   />
                   <button
                     type="button"
                     onClick={() =>
                       setDraftTopics((prev) => prev.filter((_, i) => i !== idx))
                     }
-                    className="rounded-lg p-1.5 text-rose-600 hover:bg-rose-50"
+                    className="rounded-lg p-1.5 text-[#9B2C2C] hover:bg-[#FBEAEA] dark:text-[#FCA5A5] dark:hover:bg-[#2A1419]"
                     aria-label="Remove extracted topic"
                   >
                     <Trash2 className="h-4 w-4" />
@@ -378,7 +385,7 @@ export function TopicsClient({
                             next[idx] = { ...draft, subtopics: subs };
                             setDraftTopics(next);
                           }}
-                          className="flex-1 rounded-lg border border-[#E8EEF2] bg-white px-2.5 py-1 text-xs text-[#163B57]"
+                          className="flex-1 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-2.5 py-1 text-xs text-[#263042] dark:border-white/15 dark:bg-[#111826] dark:text-[#ECE9E2]"
                         />
                         <button
                           type="button"
@@ -392,7 +399,7 @@ export function TopicsClient({
                             };
                             setDraftTopics(next);
                           }}
-                          className="text-xs text-rose-600 hover:underline"
+                          className="text-xs font-bold text-[#9B2C2C] hover:underline dark:text-[#FCA5A5]"
                         >
                           Remove
                         </button>
@@ -407,18 +414,17 @@ export function TopicsClient({
       )}
 
       <div className="card-surface p-5">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <BookOpen className="h-4 w-4 text-[#6D4AFF]" />
-            <h2 className="text-base font-bold text-[#102A42]">
-              Squad Syllabus Tree ({topics.length})
-            </h2>
-          </div>
+        <div className="flex items-center gap-2">
+          <BookOpen className="h-4 w-4 text-[#263042] dark:text-[#99C2EC]" />
+          <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#263042] dark:text-base dark:text-[#ECE9E2]">
+            SQUAD SYLLABUS TREE ({topics.length})
+          </h2>
         </div>
 
         {topics.length === 0 ? (
-          <p className="mt-4 text-sm text-[#163B57]">
-            No topics added yet. Extract a syllabus above or add topics manually.
+          <p className="mt-4 text-xs text-[#5F6D80] dark:text-[#98A4B7]">
+            No topics added yet. Extract a syllabus above or add topics
+            manually.
           </p>
         ) : (
           <div className="mt-4 space-y-2.5">
@@ -427,7 +433,7 @@ export function TopicsClient({
               return (
                 <div
                   key={topic.id}
-                  className="rounded-xl border border-[#E8EEF2] bg-[#F7F7FC] p-3.5"
+                  className="rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-3.5 dark:border-white/15 dark:bg-[#0D131E]"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
@@ -435,20 +441,20 @@ export function TopicsClient({
                         type="button"
                         onClick={() => handleTogglePrepared(topic)}
                         title="Toggle prepared status"
-                        className="text-[#299A78] hover:opacity-80"
+                        className="text-[#263042] hover:opacity-75 dark:text-[#ECE9E2]"
                       >
                         {topic.is_prepared ? (
-                          <CheckCircle2 className="h-5 w-5" />
+                          <CheckCircle2 className="h-5 w-5 text-[#1F5E4B] dark:text-[#76E7BE]" />
                         ) : (
-                          <Circle className="h-5 w-5 text-slate-400" />
+                          <Circle className="h-5 w-5 text-[#8B98AA]" />
                         )}
                       </button>
                       <div>
-                        <p className="text-sm font-bold text-[#102A42]">
+                        <p className="text-sm font-extrabold uppercase tracking-tight text-[#263042] dark:text-[#ECE9E2]">
                           {topic.title}
                         </p>
                         {topic.description && (
-                          <p className="text-xs text-[#163B57]">
+                          <p className="text-xs text-[#5F6D80] dark:text-[#98A4B7]">
                             {topic.description}
                           </p>
                         )}
@@ -456,14 +462,14 @@ export function TopicsClient({
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-medium text-slate-500">
+                      <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#5F6D80] dark:bg-white/10 dark:text-[#98A4B7]">
                         {topic.is_prepared ? "Prepared" : "Unprepared"}
                       </span>
                       <TopicStatusBadge status={topic.status} />
                       <button
                         type="button"
                         onClick={() => handleDeleteTopic(topic.id)}
-                        className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                        className="rounded-lg p-1.5 text-[#8B98AA] hover:bg-[#FBEAEA] hover:text-[#9B2C2C] dark:hover:bg-[#2A1419] dark:hover:text-[#FCA5A5]"
                         aria-label="Delete topic"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -472,25 +478,25 @@ export function TopicsClient({
                   </div>
 
                   {subtopics.length > 0 && (
-                    <div className="mt-2.5 ml-7 space-y-2 border-l-2 border-[#E8EEF2] pl-3">
+                    <div className="mt-2.5 ml-7 space-y-2 border-l-2 border-[#A5BDD6] pl-3 dark:border-[#99C2EC]/40">
                       {subtopics.map((sub) => (
                         <div
                           key={sub.id}
-                          className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white px-3 py-2 border border-[#E8EEF2]"
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 dark:border-white/10 dark:bg-[#111826]"
                         >
                           <div className="flex items-center gap-2">
                             <button
                               type="button"
                               onClick={() => handleTogglePrepared(sub)}
-                              className="text-[#299A78]"
+                              className="text-[#1F5E4B] dark:text-[#76E7BE]"
                             >
                               {sub.is_prepared ? (
                                 <CheckCircle2 className="h-4 w-4" />
                               ) : (
-                                <Circle className="h-4 w-4 text-slate-400" />
+                                <Circle className="h-4 w-4 text-[#8B98AA]" />
                               )}
                             </button>
-                            <span className="text-xs font-semibold text-[#102A42]">
+                            <span className="text-xs font-bold text-[#263042] dark:text-[#ECE9E2]">
                               {sub.title}
                             </span>
                           </div>
@@ -499,7 +505,7 @@ export function TopicsClient({
                             <button
                               type="button"
                               onClick={() => handleDeleteTopic(sub.id)}
-                              className="text-slate-400 hover:text-rose-600"
+                              className="text-[#8B98AA] hover:text-[#9B2C2C] dark:hover:text-[#FCA5A5]"
                               aria-label="Delete subtopic"
                             >
                               <Trash2 className="h-3.5 w-3.5" />

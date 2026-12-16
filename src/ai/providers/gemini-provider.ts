@@ -43,6 +43,7 @@ export class GeminiAIProvider implements AIProvider {
         model,
         contents: params.prompt,
         config: {
+          abortSignal: params.signal,
           systemInstruction: params.systemInstruction,
           temperature: params.temperature ?? 0.2,
           responseMimeType: "application/json",
