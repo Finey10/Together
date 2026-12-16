@@ -1,5 +1,9 @@
 import { getAdminDb } from "@/lib/firebase/admin";
 import { recordStudyActivity } from "@/services/squads/squad-service";
+import {
+  extractImageText,
+  extractScannedPdfPages,
+} from "@/services/documents/image-ingestion";
 
 export interface ExtractedPageText {
   pageNumber: number;
@@ -45,7 +49,9 @@ export async function extractPdfPages(
   buffer: Uint8Array
 ): Promise<{ pages: ExtractedPageText[]; totalPages: number }> {
   const { extractText, getDocumentProxy } = await import("unpdf");
-  const pdf = await getDocumentProxy(buffer);
+  // unpdf/PDF.js transfers and detaches the passed buffer's ArrayBuffer, so pass a copy
+  // to preserve the original bytes for scanned-PDF OCR fallback.
+  const pdf = await getDocumentProxy(buffer.slice());
   const { totalPages, text } = await extractText(pdf, { mergePages: false });
 
   const pageStrings = Array.isArray(text) ? text : [String(text ?? "")];
@@ -56,20 +62,44 @@ export async function extractPdfPages(
 
   const totalChars = pages.reduce((acc, p) => acc + p.text.length, 0);
   if (totalChars < MIN_READABLE_CHARS) {
+    if (!process.env.GEMINI_API_KEY) {
+      throw new Error(
+        "This PDF appears to be scanned or image-only (no extractable text found), and GEMINI_API_KEY is not configured for scanned PDF OCR."
+      );
+    }
+
+    try {
+      const ocrPages = await extractScannedPdfPages(buffer, totalPages);
+      const ocrTotalChars = ocrPages.reduce((acc, p) => acc + p.text.length, 0);
+      if (ocrTotalChars >= MIN_READABLE_CHARS) {
+        return {
+          pages: ocrPages,
+          totalPages: Math.max(totalPages, ocrPages.length),
+        };
+      }
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : String(err);
+      throw new Error(
+        `This PDF appears to be scanned or image-only, and OCR could not read it: ${detail}`
+      );
+    }
+
     throw new Error(
-      "This PDF appears to be scanned or image-only (no extractable text found). Please upload a text-based PDF."
+      "This PDF appears to be scanned or image-only and did not contain enough readable text after OCR."
     );
   }
 
   return { pages, totalPages };
 }
 
-export async function processAndStorePdfDocument(params: {
+export async function processAndStoreStudyDocument(params: {
   documentId: string;
   squadId: string;
   topicId: string | null;
   uploadedBy: string;
   fileName: string;
+  kind: "pdf" | "image";
+  mimeType: string;
   fileBuffer: Uint8Array;
 }) {
   const db = getAdminDb();
@@ -78,7 +108,22 @@ export async function processAndStorePdfDocument(params: {
   await docRef.update({ processing_status: "processing", error_message: null });
 
   try {
-    const { pages, totalPages } = await extractPdfPages(params.fileBuffer);
+    let pages: ExtractedPageText[];
+    let totalPages: number;
+
+    if (params.kind === "image") {
+      const imageText = await extractImageText(
+        params.fileBuffer,
+        params.mimeType
+      );
+      pages = [{ pageNumber: 1, text: imageText }];
+      totalPages = 1;
+    } else {
+      const pdfResult = await extractPdfPages(params.fileBuffer);
+      pages = pdfResult.pages;
+      totalPages = pdfResult.totalPages;
+    }
+
     const now = new Date().toISOString();
 
     const chunkRows: Array<{
@@ -109,11 +154,10 @@ export async function processAndStorePdfDocument(params: {
 
     if (chunkRows.length === 0) {
       throw new Error(
-        "No readable text chunks could be extracted from this PDF."
+        "No readable text chunks could be extracted from this file."
       );
     }
 
-    // Write chunks in Firestore batches (max 500 ops/batch)
     for (let i = 0; i < chunkRows.length; i += 400) {
       const batch = db.batch();
       const slice = chunkRows.slice(i, i + 400);
@@ -134,7 +178,7 @@ export async function processAndStorePdfDocument(params: {
       squadId: params.squadId,
       userId: params.uploadedBy,
       activityType: "document_uploaded",
-      summary: `Uploaded "${params.fileName}" (${totalPages} pages, ${chunkRows.length} indexed chunks)`,
+      summary: `Uploaded "${params.fileName}" (${totalPages} ${totalPages === 1 ? "page" : "pages"}, ${chunkRows.length} indexed chunks)`,
       metadata: {
         documentId: params.documentId,
         pageCount: totalPages,
@@ -149,7 +193,7 @@ export async function processAndStorePdfDocument(params: {
     };
   } catch (err) {
     const message =
-      err instanceof Error ? err.message : "Failed to process PDF document.";
+      err instanceof Error ? err.message : "Failed to process study material.";
     await docRef.update({
       processing_status: "failed",
       error_message: message,
@@ -160,4 +204,19 @@ export async function processAndStorePdfDocument(params: {
       error: message,
     };
   }
+}
+
+export async function processAndStorePdfDocument(params: {
+  documentId: string;
+  squadId: string;
+  topicId: string | null;
+  uploadedBy: string;
+  fileName: string;
+  fileBuffer: Uint8Array;
+}) {
+  return processAndStoreStudyDocument({
+    ...params,
+    kind: "pdf",
+    mimeType: "application/pdf",
+  });
 }

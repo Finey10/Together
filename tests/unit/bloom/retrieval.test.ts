@@ -1,9 +1,16 @@
-import { expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { retrieveStudyChunks } from "@/services/rag/retriever";
 import { runKnowledgeResearch } from "@/ai/workflows/knowledge/research";
 import { prepareVerifiedQuestionPair } from "@/ai/orchestrator/bloom";
 
+const { generatePairMock } = vi.hoisted(() => ({
+  generatePairMock: vi.fn(),
+}));
+
 vi.mock("@/lib/firebase/admin", () => ({ getAdminDb: () => ({ collection }) }));
+vi.mock("@/ai/workflows/assessment/generator", () => ({
+  generateQuestionPairFromSources: generatePairMock,
+}));
 
 const squadId = "s";
 const topicId = "t";
@@ -29,10 +36,11 @@ const rows: Record<string, Record<string, unknown>[]> = {
   ],
 };
 
+let currentTopicTitle = "absent";
 function collection(name: string) {
   let data = rows[name] ?? [];
   return {
-    doc: () => ({ get: () => ({ exists: true, data: () => ({ squad_id: squadId, title: "absent" }) }) }),
+    doc: () => ({ get: () => ({ exists: true, data: () => ({ squad_id: squadId, title: currentTopicTitle }) }) }),
     where(field: string, op: string, value: string) {
       expect(op).toBe("==");
       data = data.filter(row => row[field] === value);
@@ -41,6 +49,11 @@ function collection(name: string) {
     get: () => ({ docs: data.map((row, i) => ({ id: row.id ?? String(i), data: () => row })) }),
   };
 }
+
+afterEach(() => {
+  currentTopicTitle = "absent";
+  generatePairMock.mockReset();
+});
 
 const scope = { squadId, topicId };
 
@@ -75,4 +88,19 @@ it.each(["absent", "the and how", "photo"])("reports no evidence for %s", async 
 it("reports insufficient sources without calling Gemini for a missing match", async () => {
   await expect(prepareVerifiedQuestionPair({ ...scope, userId: "u", difficulty: "easy" }))
     .resolves.toMatchObject({ verified: false, attempts: 0, failureReason: expect.stringContaining("Insufficient sources") });
+});
+
+it("falls back to squad-wide untagged notes when no topic-tagged chunks match", async () => {
+  currentTopicTitle = "untagged";
+  generatePairMock.mockRejectedValueOnce(new Error("AI_REACHED"));
+
+  await expect(
+    prepareVerifiedQuestionPair({ ...scope, userId: "u", difficulty: "easy" })
+  ).rejects.toThrow("AI_REACHED");
+
+  expect(generatePairMock).toHaveBeenCalledWith(
+    expect.objectContaining({
+      chunks: [expect.objectContaining({ topicId: null, pageNumber: 2 })],
+    })
+  );
 });

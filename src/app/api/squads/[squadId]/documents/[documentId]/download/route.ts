@@ -46,16 +46,17 @@ export async function GET(
         .sort((a, b) => Number(a.part_index ?? 0) - Number(b.part_index ?? 0))
         .map((part) => Buffer.from(String(part.data_base64 ?? ""), "base64"));
 
-      const pdfBuffer = Buffer.concat(buffers);
+      const fileBuffer = Buffer.concat(buffers);
       const safeName = String(doc.file_name ?? "document.pdf").replace(
         /[^a-zA-Z0-9._-]/g,
         "_"
       );
+      const contentType = String(doc.mime_type ?? "application/pdf");
 
-      return new NextResponse(pdfBuffer, {
+      return new NextResponse(fileBuffer, {
         status: 200,
         headers: {
-          "Content-Type": "application/pdf",
+          "Content-Type": contentType,
           "Content-Disposition": `inline; filename="${safeName}"`,
           "Cache-Control": "private, max-age=120",
         },

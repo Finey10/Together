@@ -53,6 +53,27 @@ export function routeBloomIntent(
   return "research";
 }
 
+async function researchWithSquadFallback(params: {
+  squadId: string;
+  topicId?: string | null;
+  query: string;
+  limit: number;
+}) {
+  const scoped = await runKnowledgeResearch(params);
+  if (scoped.hasEvidence || params.topicId == null) {
+    return scoped;
+  }
+
+  // Fallback to all processed squad documents (including "All / General Squad Topic"
+  // uploads and multi-topic lab manuals/notes) matched by BM25 topic keywords.
+  return runKnowledgeResearch({
+    squadId: params.squadId,
+    topicId: null,
+    query: params.query,
+    limit: params.limit,
+  });
+}
+
 /**
  * Bloom Central Supervisor / Orchestrator.
  * Enforces deterministic intent routing, strict open-round key privacy,
@@ -190,7 +211,7 @@ export async function orchestrateBloomRequest(params: {
     .filter(Boolean)
     .join(" ");
 
-  const research = await runKnowledgeResearch({
+  const research = await researchWithSquadFallback({
     squadId: params.squadId,
     topicId: selectedTopic?.id ?? params.topicId,
     query: queryText,
@@ -346,7 +367,7 @@ export async function prepareVerifiedQuestionPair(params: {
     throw new Error("Topic not found in this squad.");
   }
 
-  const research = await runKnowledgeResearch({
+  const research = await researchWithSquadFallback({
     squadId: params.squadId,
     topicId: params.topicId,
     query: `${String(topic.title)} ${String(topic.description ?? "")}`,
@@ -357,7 +378,8 @@ export async function prepareVerifiedQuestionPair(params: {
     return {
       verified: false,
       attempts: 0,
-      failureReason: "Insufficient sources. Upload a relevant PDF tagged to this topic or create a manual question.",
+      failureReason:
+        "Insufficient sources. Upload a PDF or note image covering this topic in Materials, or create a manual question.",
     };
   }
 

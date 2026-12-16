@@ -3,7 +3,8 @@ import { randomUUID } from "crypto";
 import { requireApiSquadMember } from "@/lib/auth/squad-auth";
 import { getAdminDb, getAdminStorage } from "@/lib/firebase/admin";
 import { handleApiError } from "@/lib/api/http";
-import { processAndStorePdfDocument } from "@/services/documents/pdf-ingestion";
+import { processAndStoreStudyDocument } from "@/services/documents/pdf-ingestion";
+import { isSupportedStudyFile } from "@/services/documents/image-ingestion";
 
 const MAX_FILE_SIZE_BYTES = 15 * 1024 * 1024; // 15 MB
 const BLOB_CHUNK_BYTES = 500 * 1024; // 500 KB raw -> ~667 KB base64 (< 1 MiB Firestore limit)
@@ -12,7 +13,7 @@ function sanitizeFileName(name: string): string {
   return name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 120);
 }
 
-async function storePdfInFirestoreBlobs(params: {
+async function storeFileInFirestoreBlobs(params: {
   docId: string;
   squadId: string;
   fileBuffer: Uint8Array;
@@ -85,17 +86,18 @@ export async function POST(
 
     if (!(file instanceof File)) {
       return NextResponse.json(
-        { error: "No PDF file provided." },
+        { error: "No file provided." },
         { status: 400 }
       );
     }
 
-    if (
-      file.type !== "application/pdf" &&
-      !file.name.toLowerCase().endsWith(".pdf")
-    ) {
+    const supported = isSupportedStudyFile(file.type, file.name);
+    if (!supported) {
       return NextResponse.json(
-        { error: "Only text-based PDF files are supported in this release." },
+        {
+          error:
+            "Only text-based PDFs and PNG/JPG/WEBP images are supported.",
+        },
         { status: 400 }
       );
     }
@@ -125,7 +127,6 @@ export async function POST(
     let storageMode: "firebase_storage" | "firestore_blobs" = "firestore_blobs";
     let blobCount = 0;
 
-    // Prefer Firebase Storage if bucket is provisioned; otherwise fall back cleanly to Firestore blobs (Spark plan compatible)
     if (process.env.FIREBASE_STORAGE_BUCKET) {
       try {
         const bucket = getAdminStorage().bucket();
@@ -133,7 +134,7 @@ export async function POST(
         if (bucketExists) {
           const storageFile = bucket.file(storagePath);
           await storageFile.save(Buffer.from(fileBuffer), {
-            contentType: "application/pdf",
+            contentType: supported.mimeType,
             resumable: false,
             metadata: {
               metadata: {
@@ -150,7 +151,7 @@ export async function POST(
     }
 
     if (storageMode === "firestore_blobs") {
-      blobCount = await storePdfInFirestoreBlobs({
+      blobCount = await storeFileInFirestoreBlobs({
         docId,
         squadId,
         fileBuffer,
@@ -167,7 +168,7 @@ export async function POST(
       uploader_name: user.displayName,
       file_name: file.name.slice(0, 160),
       file_size: file.size,
-      mime_type: "application/pdf",
+      mime_type: supported.mimeType,
       storage_path: storagePath,
       storage_mode: storageMode,
       blob_count: blobCount,
@@ -177,12 +178,14 @@ export async function POST(
       created_at: now,
     });
 
-    const processingResult = await processAndStorePdfDocument({
+    const processingResult = await processAndStoreStudyDocument({
       documentId: docId,
       squadId,
       topicId,
       uploadedBy: user.id,
       fileName: file.name,
+      kind: supported.kind,
+      mimeType: supported.mimeType,
       fileBuffer,
     });
 

@@ -186,12 +186,17 @@ export function TopicsClient({
           <div className="flex items-center gap-2">
             <span className="pill-steel px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider">
               <Sparkles className="mr-1 inline h-3 w-3" />
-              SYLLABUS EXTRACTION
+              SYLLABUS ENHANCEMENT
+            </span>
+                        <span className="pill-steel px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider">
+              <Sparkles className="mr-1 inline h-3 w-3" />
+              SYLLABUS ENHANCEMENT
             </span>
           </div>
           <p className="mt-2.5 text-xs leading-relaxed text-[#786252] dark:text-[#C2AE9D]">
-            Upload a text-based syllabus PDF or paste unit outlines. You can
-            review and edit extracted topics before saving.
+            Upload a PDF (text-based or scanned), a syllabus image
+            (PNG/JPG/WEBP), or paste unit outlines. You can review and edit
+            extracted topics before saving.
           </p>
 
           <form onSubmit={handleExtractSyllabus} className="mt-4 space-y-3">
@@ -200,11 +205,11 @@ export function TopicsClient({
                 <Upload className="h-4 w-4 dark:text-[#F4B37D]" />
                 {syllabusFile
                   ? syllabusFile.name
-                  : "Optional: Select syllabus PDF"}
+                  : "Optional: Select syllabus PDF or image (PNG/JPG/WEBP)"}
               </span>
               <input
                 type="file"
-                accept=".pdf,application/pdf"
+                accept=".pdf,application/pdf,image/png,image/jpeg,image/webp"
                 className="hidden"
                 onChange={(e) => setSyllabusFile(e.target.files?.[0] ?? null)}
               />

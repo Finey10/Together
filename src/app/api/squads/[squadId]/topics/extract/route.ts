@@ -4,6 +4,10 @@ import { requireApiSquadMember } from "@/lib/auth/squad-auth";
 import { handleApiError } from "@/lib/api/http";
 import { extractSyllabusTopics } from "@/services/topics/syllabus-service";
 import { extractPdfPages } from "@/services/documents/pdf-ingestion";
+import {
+  extractImageText,
+  isSupportedStudyFile,
+} from "@/services/documents/image-ingestion";
 
 export async function POST(
   request: Request,
@@ -24,21 +28,37 @@ export async function POST(
       const pasted = formData.get("text");
 
       if (file instanceof File) {
-        if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+        const supported = isSupportedStudyFile(file.type, file.name);
+        if (!supported) {
           return NextResponse.json(
-            { error: "Only text-based PDF files are supported for syllabus upload." },
+            {
+              error:
+                "Only text-based PDFs and PNG/JPG/WEBP images are supported.",
+            },
             { status: 400 }
           );
         }
         if (file.size > 10 * 1024 * 1024) {
           return NextResponse.json(
-            { error: "Syllabus PDF exceeds 10 MB limit." },
+            { error: "Syllabus file exceeds 10 MB limit." },
             { status: 400 }
           );
         }
         const buffer = new Uint8Array(await file.arrayBuffer());
-        const { pages } = await extractPdfPages(buffer);
-        rawText = pages.map((p) => p.text).join("\n");
+        try {
+          if (supported.kind === "image") {
+            rawText = await extractImageText(buffer, supported.mimeType);
+          } else {
+            const { pages } = await extractPdfPages(buffer);
+            rawText = pages.map((p) => p.text).join("\n");
+          }
+        } catch (fileErr) {
+          const message =
+            fileErr instanceof Error
+              ? fileErr.message
+              : "Could not read text from this file.";
+          return NextResponse.json({ error: message }, { status: 422 });
+        }
       } else if (typeof pasted === "string") {
         rawText = pasted;
       }
@@ -49,7 +69,10 @@ export async function POST(
 
     if (rawText.trim().length < 10) {
       return NextResponse.json(
-        { error: "Provide at least 10 characters of syllabus text or a readable PDF." },
+        {
+          error:
+            "Provide at least 10 characters of syllabus text, a readable PDF, or a clear image.",
+        },
         { status: 400 }
       );
     }

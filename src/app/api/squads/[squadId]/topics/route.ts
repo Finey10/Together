@@ -74,6 +74,7 @@ export async function POST(
     if (Array.isArray(body?.topics)) {
       const parsed = BatchTopicsSchema.parse(body);
       const created: Array<Record<string, unknown>> = [];
+      const batch = db.batch();
       let order = 0;
 
       for (const item of parsed.topics) {
@@ -90,7 +91,7 @@ export async function POST(
           sort_order: order++,
           created_at: now,
         };
-        await parentRef.set(parentData);
+        batch.set(parentRef, parentData);
         created.push(parentData);
 
         for (const sub of item.subtopics) {
@@ -107,10 +108,12 @@ export async function POST(
             sort_order: order++,
             created_at: now,
           };
-          await childRef.set(childData);
+          batch.set(childRef, childData);
           created.push(childData);
         }
       }
+
+      await batch.commit();
 
       await recordStudyActivity({
         squadId,

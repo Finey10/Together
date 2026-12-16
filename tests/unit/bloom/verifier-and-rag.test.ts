@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { deterministicCitationCheck, verifyGeneratedQuestion } from "@/ai/workflows/verification/verifier";
 import { routeBloomIntent } from "@/ai/orchestrator/bloom";
 import { splitPageIntoChunks } from "@/services/documents/pdf-ingestion";
+import { isSupportedStudyFile } from "@/services/documents/image-ingestion";
 import { extractKeywords, formatDelimitedSources } from "@/services/rag/retriever";
 import type { SingleGeneratedMCQ } from "@/ai/schemas/bloom-schemas";
 import type { RetrievedChunk } from "@/services/rag/retriever";
@@ -97,6 +98,22 @@ describe("Bloom deterministic citation & RAG checks", () => {
     expect(kw).toContain("deadlocks");
     expect(kw).not.toContain("and");
     expect(kw).not.toContain("explain");
+  });
+
+  it("accepts PDFs and PNG/JPG/WEBP study images while rejecting unsupported formats", () => {
+    expect(isSupportedStudyFile("application/pdf", "notes.pdf")).toEqual({
+      kind: "pdf",
+      mimeType: "application/pdf",
+    });
+    expect(isSupportedStudyFile("image/png", "slide.png")).toEqual({
+      kind: "image",
+      mimeType: "image/png",
+    });
+    expect(isSupportedStudyFile("", "photo.JPG")).toEqual({
+      kind: "image",
+      mimeType: "image/jpeg",
+    });
+    expect(isSupportedStudyFile("application/zip", "archive.zip")).toBeNull();
   });
 
   it("routes Bloom intents deterministically", () => {

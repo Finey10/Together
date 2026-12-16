@@ -44,16 +44,28 @@ export function MaterialsClient({
     e.preventDefault();
     if (!selectedFile) return;
 
-    if (
-      selectedFile.type !== "application/pdf" &&
-      !selectedFile.name.toLowerCase().endsWith(".pdf")
-    ) {
-      pushToast("Only text-based PDF files are supported.", "error");
+    const lowerName = selectedFile.name.toLowerCase();
+    const isPdfOrImage =
+      selectedFile.type === "application/pdf" ||
+      selectedFile.type === "image/png" ||
+      selectedFile.type === "image/jpeg" ||
+      selectedFile.type === "image/webp" ||
+      lowerName.endsWith(".pdf") ||
+      lowerName.endsWith(".png") ||
+      lowerName.endsWith(".jpg") ||
+      lowerName.endsWith(".jpeg") ||
+      lowerName.endsWith(".webp");
+
+    if (!isPdfOrImage) {
+      pushToast(
+        "Only text-based PDFs and PNG/JPG/WEBP images are supported.",
+        "error"
+      );
       return;
     }
 
     if (selectedFile.size > 15 * 1024 * 1024) {
-      pushToast("Maximum PDF file size is 15 MB.", "error");
+      pushToast("Maximum file size is 15 MB.", "error");
       return;
     }
 
@@ -115,12 +127,12 @@ export function MaterialsClient({
       <div className="card-surface p-5">
         <span className="pill-steel inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider">
           <Upload className="h-3.5 w-3.5" />
-          UPLOAD STUDY MATERIAL (TEXT-BASED PDF)
+          UPLOAD STUDY MATERIAL (PDF OR IMAGE)
         </span>
         <p className="mt-2.5 text-xs leading-relaxed text-[#786252] dark:text-[#C2AE9D]">
-          Files are stored in a private squad bucket, extracted page-by-page,
-          and indexed for Bloom RAG citations. Scanned/image-only PDFs are
-          rejected cleanly.
+          Files (text-based or scanned PDFs, or PNG/JPG/WEBP note photos) are
+          stored privately for your squad, extracted, and indexed for Bloom RAG
+          citations.
         </p>
 
         <form
@@ -129,7 +141,7 @@ export function MaterialsClient({
         >
           <input
             type="file"
-            accept=".pdf,application/pdf"
+            accept=".pdf,application/pdf,image/png,image/jpeg,image/webp"
             onChange={(e) => setSelectedFile(e.target.files?.[0] ?? null)}
             className="rounded-xl border border-[#DFD0C0] bg-[#FAF4EC] px-3 py-2 text-xs text-[#2C1E15] file:mr-3 file:rounded-full file:border file:border-[#D49664] file:bg-[#F4B37D] file:px-3 file:py-1 file:text-[11px] file:font-bold file:text-[#2C1E15] dark:border-[#F4B37D]/25 dark:bg-[#19120D] dark:text-[#F7EDE2] dark:file:border-[#F4B37D] dark:file:bg-[#F4B37D] dark:file:text-[#1B120C]"
           />
