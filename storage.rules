@@ -1,0 +1,14 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Private study materials bucket path: study-materials/<squadId>/<file>
+    // Uploads and signed downloads are mediated by verified Next.js server routes;
+    // direct client reads are restricted to verified squad members in Firestore.
+    match /study-materials/{squadId}/{allPaths=**} {
+      allow read: if request.auth != null &&
+        firestore.exists(/databases/(default)/documents/squad_members/$(squadId + "_" + request.auth.uid));
+      allow write: if false;
+    }
+  }
+}

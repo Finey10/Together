@@ -1,0 +1,127 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isSquadMember(squadId) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/squad_members/$(squadId + "_" + request.auth.uid));
+    }
+
+    // User profiles: own read/write (squadmate names are projected safely via server APIs)
+    match /profiles/{userId} {
+      allow read, write: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Squads: members can read; mutations go through server API
+    match /squads/{squadId} {
+      allow read: if isSquadMember(squadId);
+      allow write: if false;
+    }
+
+    // Squad membership records
+    match /squad_members/{membershipId} {
+      allow read: if isSignedIn() &&
+        (resource.data.user_id == request.auth.uid || isSquadMember(resource.data.squad_id));
+      allow write: if false;
+    }
+
+    // Presence heartbeat: members can read squad presence and update ONLY their own presence doc
+    match /squad_presence/{presenceId} {
+      allow read: if isSquadMember(resource.data.squad_id);
+      allow create, update: if isSignedIn() &&
+        request.resource.data.user_id == request.auth.uid &&
+        presenceId == request.resource.data.squad_id + "_" + request.auth.uid &&
+        isSquadMember(request.resource.data.squad_id);
+      allow delete: if isSignedIn() && resource.data.user_id == request.auth.uid;
+    }
+
+    // Topics & topic claims
+    match /topics/{topicId} {
+      allow read: if isSquadMember(resource.data.squad_id);
+      allow write: if false;
+    }
+
+    match /topic_claims/{claimId} {
+      allow read: if isSquadMember(resource.data.squad_id);
+      allow write: if false;
+    }
+
+    // Study materials & RAG chunks
+    match /documents/{documentId} {
+      allow read: if isSquadMember(resource.data.squad_id);
+      allow write: if false;
+    }
+
+    match /document_chunks/{chunkId} {
+      allow read: if isSquadMember(resource.data.squad_id);
+      allow write: if false;
+    }
+
+    // Questions (safe projection only; never holds answer keys)
+    match /questions/{questionId} {
+      allow read: if isSquadMember(resource.data.squad_id);
+      allow write: if false;
+    }
+
+    // CRITICAL SECURITY ISOLATION:
+    // Clients have ZERO direct read or write access to protected answer keys.
+    match /question_keys/{questionId} {
+      allow read, write: if false;
+    }
+
+    // Quiz rounds: squad members can subscribe for live state changes
+    match /quiz_rounds/{roundId} {
+      allow read: if isSquadMember(resource.data.squad_id);
+      allow write: if false;
+    }
+
+    // CRITICAL PRIVACY:
+    // Students can ONLY read their own submission; all writes go through server API.
+    match /submissions/{submissionId} {
+      allow read: if isSignedIn() && resource.data.user_id == request.auth.uid;
+      allow write: if false;
+    }
+
+    // Anonymous revealed aggregates
+    match /round_aggregates/{aggregateId} {
+      allow read: if isSquadMember(resource.data.squad_id);
+      allow write: if false;
+    }
+
+    match /topic_assessments/{assessmentId} {
+      allow read: if isSquadMember(resource.data.squad_id);
+      allow write: if false;
+    }
+
+    // Collaborative resolution notes & versions
+    match /resolution_notes/{noteId} {
+      allow read: if isSquadMember(resource.data.squad_id);
+      allow write: if false;
+    }
+
+    match /resolution_note_versions/{versionId} {
+      allow read: if isSquadMember(resource.data.squad_id);
+      allow write: if false;
+    }
+
+    // Bloom proposals, interactions, and activity logs
+    match /action_proposals/{proposalId} {
+      allow read: if isSquadMember(resource.data.squad_id);
+      allow write: if false;
+    }
+
+    match /bloom_interactions/{interactionId} {
+      allow read: if isSquadMember(resource.data.squad_id);
+      allow write: if false;
+    }
+
+    match /study_activities/{activityId} {
+      allow read: if isSquadMember(resource.data.squad_id);
+      allow write: if false;
+    }
+  }
+}
