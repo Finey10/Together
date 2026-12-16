@@ -56,7 +56,7 @@ TOGETHER is an AI-powered collaborative study platform built for examination pre
 - **Styling & Charts:** Tailwind CSS v4, Lucide Icons, Recharts
 - **Authentication:** Native server-side `scrypt` + HMAC-SHA256 `__session` cookies
 - **Database & Storage:** Cloud Firestore & Firebase Storage via server-side `firebase-admin`
-- **AI & Validation:** Google Gemini (`@google/genai`), Zod (`zod`, `zod-to-json-schema`)
+- **AI & Validation:** Groq (`llama-3.3-70b-versatile`) with automatic Google Gemini (`@google/genai`) fallback, Zod (`zod`, `zod-to-json-schema`)
 - **PDF Processing:** `unpdf` (page-wise text extraction, rejects scanned/image-only PDFs)
 - **Testing:** Vitest (`vitest`)
 
@@ -125,10 +125,13 @@ FIREBASE_STORAGE_BUCKET=
 # Optional Session Signing Secret (recommended for production)
 SESSION_SECRET=
 
-# Gemini AI Configuration (Server-Side Only)
+# AI Configuration (Server-Side Only — Groq primary for speed, Gemini fallback)
+GROQ_API_KEY=
+GROQ_MODEL=llama-3.3-70b-versatile
+
 GEMINI_API_KEY=
-GEMINI_MODEL=gemini-2.5-flash
-GEMINI_VERIFIER_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.5-flash
+GEMINI_VERIFIER_MODEL=gemini-3.5-flash
 
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 ```

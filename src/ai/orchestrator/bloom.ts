@@ -350,7 +350,7 @@ export async function prepareVerifiedQuestionPair(params: {
     squadId: params.squadId,
     topicId: params.topicId,
     query: `${String(topic.title)} ${String(topic.description ?? "")}`,
-    limit: 6,
+    limit: 4,
   });
 
   if (!research.hasEvidence) {
@@ -371,14 +371,10 @@ export async function prepareVerifiedQuestionPair(params: {
       previousFailureReason: lastFailureReason,
     });
 
-    const origVerify = await verifyGeneratedQuestion(
-      pair.original,
-      research.chunks
-    );
-    const twinVerify = await verifyGeneratedQuestion(
-      pair.twin,
-      research.chunks
-    );
+    const [origVerify, twinVerify] = await Promise.all([
+      verifyGeneratedQuestion(pair.original, research.chunks),
+      verifyGeneratedQuestion(pair.twin, research.chunks),
+    ]);
 
     if (origVerify.passed && twinVerify.passed) {
       const now = new Date().toISOString();

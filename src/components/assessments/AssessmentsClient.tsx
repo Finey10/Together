@@ -89,8 +89,13 @@ export function AssessmentsClient({
       });
       const data = await res.json();
       if (!res.ok) {
+        const detailMsg = Array.isArray(data.details)
+          ? data.details.map((d: { path?: string; message?: string }) => `${d.path}: ${d.message}`).join("; ")
+          : "";
         pushToast(
-          data.error ?? "Question preparation failed verification.",
+          detailMsg
+            ? `${data.error}: ${detailMsg}`
+            : data.error ?? "Question preparation failed verification.",
           "error"
         );
         return;

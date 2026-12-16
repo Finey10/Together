@@ -102,16 +102,14 @@ export async function retrieveStudyChunks(params: {
     if (!processedDocIds.has(docId)) continue;
 
     const chunkTopicId = (chunk.topic_id as string | null) ?? null;
-    if (params.topicId && chunkTopicId && chunkTopicId !== params.topicId) {
-      continue;
-    }
-
     const content = chunk.content as string;
     const lower = content.toLowerCase();
     let score = 0;
 
     if (params.topicId && chunkTopicId === params.topicId) {
-      score += 4;
+      score += 6;
+    } else if (!chunkTopicId) {
+      score += 1;
     }
 
     for (const kw of keywords) {

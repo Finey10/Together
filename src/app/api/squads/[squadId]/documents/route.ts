@@ -6,9 +6,36 @@ import { handleApiError } from "@/lib/api/http";
 import { processAndStorePdfDocument } from "@/services/documents/pdf-ingestion";
 
 const MAX_FILE_SIZE_BYTES = 15 * 1024 * 1024; // 15 MB
+const BLOB_CHUNK_BYTES = 500 * 1024; // 500 KB raw -> ~667 KB base64 (< 1 MiB Firestore limit)
 
 function sanitizeFileName(name: string): string {
   return name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 120);
+}
+
+async function storePdfInFirestoreBlobs(params: {
+  docId: string;
+  squadId: string;
+  fileBuffer: Uint8Array;
+}): Promise<number> {
+  const db = getAdminDb();
+  const buf = Buffer.from(params.fileBuffer);
+  let partIndex = 0;
+
+  for (let offset = 0; offset < buf.length; offset += BLOB_CHUNK_BYTES) {
+    const slice = buf.subarray(offset, offset + BLOB_CHUNK_BYTES);
+    await db
+      .collection("document_blobs")
+      .doc(`${params.docId}_${partIndex}`)
+      .set({
+        document_id: params.docId,
+        squad_id: params.squadId,
+        part_index: partIndex,
+        data_base64: slice.toString("base64"),
+      });
+    partIndex += 1;
+  }
+
+  return partIndex;
 }
 
 export async function GET(
@@ -47,7 +74,6 @@ export async function POST(
     const { squadId } = await context.params;
     const { user } = await requireApiSquadMember(squadId);
     const db = getAdminDb();
-    const bucket = getAdminStorage().bucket();
 
     const formData = await request.formData();
     const file = formData.get("file");
@@ -96,18 +122,40 @@ export async function POST(
     const storagePath = `study-materials/${squadId}/${docId}_${cleanName}`;
     const fileBuffer = new Uint8Array(await file.arrayBuffer());
 
-    // Upload to private Firebase Storage bucket
-    const storageFile = bucket.file(storagePath);
-    await storageFile.save(Buffer.from(fileBuffer), {
-      contentType: "application/pdf",
-      resumable: false,
-      metadata: {
-        metadata: {
-          squadId,
-          uploadedBy: user.id,
-        },
-      },
-    });
+    let storageMode: "firebase_storage" | "firestore_blobs" = "firestore_blobs";
+    let blobCount = 0;
+
+    // Prefer Firebase Storage if bucket is provisioned; otherwise fall back cleanly to Firestore blobs (Spark plan compatible)
+    if (process.env.FIREBASE_STORAGE_BUCKET) {
+      try {
+        const bucket = getAdminStorage().bucket();
+        const [bucketExists] = await bucket.exists();
+        if (bucketExists) {
+          const storageFile = bucket.file(storagePath);
+          await storageFile.save(Buffer.from(fileBuffer), {
+            contentType: "application/pdf",
+            resumable: false,
+            metadata: {
+              metadata: {
+                squadId,
+                uploadedBy: user.id,
+              },
+            },
+          });
+          storageMode = "firebase_storage";
+        }
+      } catch {
+        // Fallback to Firestore blobs below if Storage bucket is unavailable
+      }
+    }
+
+    if (storageMode === "firestore_blobs") {
+      blobCount = await storePdfInFirestoreBlobs({
+        docId,
+        squadId,
+        fileBuffer,
+      });
+    }
 
     const now = new Date().toISOString();
     const docRef = db.collection("documents").doc(docId);
@@ -121,6 +169,8 @@ export async function POST(
       file_size: file.size,
       mime_type: "application/pdf",
       storage_path: storagePath,
+      storage_mode: storageMode,
+      blob_count: blobCount,
       page_count: 0,
       processing_status: "pending",
       error_message: null,

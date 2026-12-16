@@ -81,7 +81,10 @@ export function MaterialsClient({
       }
 
       setDocuments((prev) => [
-        { ...data.document, uploaderName: "You" },
+        {
+          ...data.document,
+          uploaderName: data.document?.uploader_name ?? "You",
+        },
         ...prev,
       ]);
       setSelectedFile(null);

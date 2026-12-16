@@ -65,6 +65,10 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    match /document_blobs/{blobId} {
+      allow read, write: if false;
+    }
+
     // Questions (safe projection only; never holds answer keys)
     match /questions/{questionId} {
       allow read: if isSquadMember(resource.data.squad_id);

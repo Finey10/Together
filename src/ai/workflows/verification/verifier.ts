@@ -1,4 +1,4 @@
-import { getAIProvider } from "@/ai/providers/gemini-provider";
+import { getAIProvider } from "@/ai/providers";
 import {
   IndependentVerificationSchema,
   type SingleGeneratedMCQ,
@@ -133,10 +133,11 @@ ${detCheck.matchedChunk.content}
 
 Select the single best answer independently without guessing.`;
 
-  const verifierModel =
-    process.env.GEMINI_VERIFIER_MODEL ||
-    process.env.GEMINI_MODEL ||
-    "gemini-2.5-flash";
+  const verifierModel = process.env.GROQ_API_KEY
+    ? process.env.GROQ_VERIFIER_MODEL || undefined
+    : process.env.GEMINI_VERIFIER_MODEL ||
+      process.env.GEMINI_MODEL ||
+      "gemini-3.5-flash";
 
   const verdict = await provider.generateStructured({
     systemInstruction: VERIFIER_SYSTEM_INSTRUCTION,

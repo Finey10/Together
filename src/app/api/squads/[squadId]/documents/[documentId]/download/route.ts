@@ -4,7 +4,7 @@ import { getAdminDb, getAdminStorage } from "@/lib/firebase/admin";
 import { handleApiError } from "@/lib/api/http";
 
 export async function GET(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ squadId: string; documentId: string }> }
 ) {
   try {
@@ -17,6 +17,49 @@ export async function GET(
 
     if (!docSnap.exists || !doc || doc.squad_id !== squadId) {
       return NextResponse.json({ error: "Document not found" }, { status: 404 });
+    }
+
+    const raw = new URL(request.url).searchParams.get("raw") === "1";
+
+    if (doc.storage_mode === "firestore_blobs") {
+      if (!raw) {
+        return NextResponse.json({
+          url: `/api/squads/${squadId}/documents/${documentId}/download?raw=1`,
+          fileName: doc.file_name,
+        });
+      }
+
+      const blobSnap = await db
+        .collection("document_blobs")
+        .where("document_id", "==", documentId)
+        .get();
+
+      if (blobSnap.empty) {
+        return NextResponse.json(
+          { error: "PDF binary content not found." },
+          { status: 404 }
+        );
+      }
+
+      const buffers = blobSnap.docs
+        .map((d) => d.data())
+        .sort((a, b) => Number(a.part_index ?? 0) - Number(b.part_index ?? 0))
+        .map((part) => Buffer.from(String(part.data_base64 ?? ""), "base64"));
+
+      const pdfBuffer = Buffer.concat(buffers);
+      const safeName = String(doc.file_name ?? "document.pdf").replace(
+        /[^a-zA-Z0-9._-]/g,
+        "_"
+      );
+
+      return new NextResponse(pdfBuffer, {
+        status: 200,
+        headers: {
+          "Content-Type": "application/pdf",
+          "Content-Disposition": `inline; filename="${safeName}"`,
+          "Cache-Control": "private, max-age=120",
+        },
+      });
     }
 
     const bucket = getAdminStorage().bucket();

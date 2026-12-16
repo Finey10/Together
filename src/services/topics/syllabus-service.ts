@@ -1,4 +1,4 @@
-import { getAIProvider } from "@/ai/providers/gemini-provider";
+import { getAIProvider } from "@/ai/providers";
 import { SyllabusExtractionSchema } from "@/ai/schemas/bloom-schemas";
 
 export interface ExtractedTopicItem {

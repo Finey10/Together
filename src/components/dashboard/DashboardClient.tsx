@@ -95,6 +95,9 @@ export function DashboardClient({
       const data = await res.json();
       if (!res.ok) {
         pushToast(data.error ?? "Failed to join squad", "error");
+        if (res.status === 401) {
+          router.push("/auth/sign-in");
+        }
         return;
       }
       pushToast(

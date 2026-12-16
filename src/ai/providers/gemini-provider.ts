@@ -6,6 +6,25 @@ import {
   type StructuredGenerationParams,
 } from "@/ai/providers/types";
 
+const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash";
+const FALLBACK_MODELS = [
+  "gemini-3.5-flash",
+  "gemini-3.8-flash",
+  "gemini-3.5-flash-lite",
+];
+
+function isRetriableModelError(message: string): boolean {
+  const lower = message.toLowerCase();
+  return (
+    message.includes("404") ||
+    message.includes("503") ||
+    lower.includes("not_found") ||
+    lower.includes("no longer available") ||
+    lower.includes("unavailable") ||
+    lower.includes("high demand")
+  );
+}
+
 export class GeminiAIProvider implements AIProvider {
   readonly name = "gemini";
 
@@ -28,27 +47,49 @@ export class GeminiAIProvider implements AIProvider {
     params: StructuredGenerationParams<T>
   ): Promise<T> {
     const client = this.getClient();
-    const model =
+    const requestedModel =
       params.modelOverride ||
       process.env.GEMINI_MODEL ||
-      "gemini-2.5-flash";
+      DEFAULT_GEMINI_MODEL;
 
     const rawJsonSchema = zodToJsonSchema(params.schema, {
       $refStrategy: "none",
     }) as Record<string, unknown>;
     delete rawJsonSchema.$schema;
 
+    const candidateModels = Array.from(
+      new Set([requestedModel, ...FALLBACK_MODELS])
+    );
+
     try {
-      const response = await client.models.generateContent({
-        model,
-        contents: params.prompt,
-        config: {
-          systemInstruction: params.systemInstruction,
-          temperature: params.temperature ?? 0.2,
-          responseMimeType: "application/json",
-          responseJsonSchema: rawJsonSchema,
-        },
-      });
+      let response;
+      let lastModelErr: unknown;
+
+      for (const modelName of candidateModels) {
+        try {
+          response = await client.models.generateContent({
+            model: modelName,
+            contents: params.prompt,
+            config: {
+              systemInstruction: params.systemInstruction,
+              temperature: params.temperature ?? 0.2,
+              responseMimeType: "application/json",
+              responseJsonSchema: rawJsonSchema,
+            },
+          });
+          break;
+        } catch (err) {
+          lastModelErr = err;
+          const msg = err instanceof Error ? err.message : String(err);
+          if (!isRetriableModelError(msg)) {
+            throw err;
+          }
+        }
+      }
+
+      if (!response) {
+        throw lastModelErr ?? new Error("All Gemini models failed.");
+      }
 
       const rawText = response.text;
       if (!rawText) {
